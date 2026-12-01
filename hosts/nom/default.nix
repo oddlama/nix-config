@@ -28,6 +28,7 @@
 
     ./fs.nix
     ./net.nix
+    ./simulator.nix
   ];
 
   system.stateVersion = lib.mkForce "26.11";

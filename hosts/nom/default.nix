@@ -2,6 +2,7 @@
   inputs,
   pkgs,
   lib,
+  minimal,
   ...
 }:
 {
@@ -69,17 +70,20 @@
     }
   ];
 
-  # Key for the secondary GitHub account (github3 in users/malte/ssh.nix)
-  environment.persistence."/persist".users.malte.files = [
-    {
-      file = ".ssh/id_ed25519";
-      parentDirectory.mode = "0700";
-    }
-    {
-      file = ".ssh/id_ed25519.pub";
-      parentDirectory.mode = "0700";
-    }
-  ];
+  # Key for the secondary GitHub account (github3 in users/malte/ssh.nix).
+  # users/malte, and with it the user, is absent from the minimal system.
+  environment.persistence."/persist".users = lib.mkIf (!minimal) {
+    malte.files = [
+      {
+        file = ".ssh/id_ed25519";
+        parentDirectory.mode = "0700";
+      }
+      {
+        file = ".ssh/id_ed25519.pub";
+        parentDirectory.mode = "0700";
+      }
+    ];
+  };
 
   topology.self.icon = "devices.laptop";
 }

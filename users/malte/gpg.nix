@@ -5,6 +5,10 @@
   ...
 }:
 {
+  # GnuPG with the YubiKey's OpenPGP key is left only for what can't move to
+  # skagent: the pass store behind the secret service, and OpenPGP mail in
+  # Thunderbird. ssh and git signing go through skagent (skagent.nix, git.nix).
+
   # Make sure the keygrips exist, otherwise we'd need to run `gpg --card-status`
   # before being able to use the yubikey.
   home.activation.installKeygrips = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -72,8 +76,6 @@
   };
   services.gpg-agent = {
     enable = true;
-    # Fallback only: SSH_AUTH_SOCK points at skagent (skagent.nix)
-    enableSshSupport = true;
     pinentry.package = pkgs.pinentry-gnome3;
   };
 }

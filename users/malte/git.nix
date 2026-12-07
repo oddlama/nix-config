@@ -1,8 +1,13 @@
 {
+  config,
   lib,
   pkgs,
   ...
 }:
+let
+  # Resident FIDO2 key (ssh:personal) on the YubiKey, served by skagent
+  personalKey = "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAICB1r4qkbAwGGo/LEiEXlzFeAVr3NDUyFFLLHF9X5uhaAAAADHNzaDpwZXJzb25hbA== yubikey:12764721";
+in
 {
   home.packages = with pkgs; [
     git-filter-repo
@@ -18,7 +23,19 @@
   programs.git = {
     enable = true;
     lfs.enable = lib.mkDefault false;
+    # SSH signatures from skagent. Without user.signingKey, git asks
+    # `skagent git-signing-key` for the first key of skagent.signingKey whose
+    # YubiKey is plugged in (or waits for one). A repository can list others
+    # with `git config skagent.signingKey ""` and then the keys it wants.
+    signing = {
+      format = "ssh";
+      allowedSigners = ''
+        oddlama@oddlama.org namespaces="git" ${personalKey}
+      '';
+    };
     settings = {
+      gpg.ssh.defaultKeyCommand = "${lib.getExe config.services.skagent.package} git-signing-key";
+      skagent.signingKey = "key::${personalKey}";
       core.pager = "${pkgs.delta}/bin/delta";
       delta = {
         hyperlinks = true;
@@ -56,7 +73,7 @@
         t = "tag -s -m ''";
         fixup = ''!f() { TARGET=$(git rev-parse "$1"); git commit --fixup=$TARGET ''${@:2} && EDITOR=true git rebase -i --gpg-sign --autostash --autosquash $TARGET^; }; f'';
         # An alias that uses the previous commit message by default.
-        # Useful when you mess up entering the signing password and git aborts.
+        # Useful when signing fails (wrong PIN, no touch) and git aborts.
         commit-reuse-message = ''!git commit --edit --file "$(git rev-parse --git-dir)"/COMMIT_EDITMSG'';
       };
     };

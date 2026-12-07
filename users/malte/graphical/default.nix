@@ -72,6 +72,11 @@
       ".local/share/kicad"
       ".cache/kicad"
       ".cache/spotify"
+      # herdr-core refuses to resume terminals unless its state directory is private
+      {
+        directory = ".local/state/herdr-core";
+        mode = "0700";
+      }
     ];
 
     persistence."/persist".directories = [
@@ -87,6 +92,7 @@
       ".config/gpu-screen-recorder"
       ".config/herdr"
       ".config/herdr-app"
+      ".config/herdr-core"
       ".config/obsidian"
       ".config/spotify"
       ".config/nrfconnect"

@@ -86,5 +86,32 @@
     ];
   };
 
+  # TEMPORARY: Jetson flashing. aarch64 emulation for building its images,
+  # seat access to the Jetson in recovery mode and to its NixOS serial gadget,
+  # no USB autosuspend for them (the Boot ROM's recovery mode doesn't survive it).
+  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/70-jetson-flashing.rules" ''
+      SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0955", ATTR{idProduct}=="7[0-9a-f]23", TAG+="uaccess", ATTR{power/control}="on"
+      SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1d6b", ATTR{idProduct}=="0104", ATTR{manufacturer}=="NixOS", ATTR{product}=="serial", ATTR{power/control}="on"
+      SUBSYSTEM=="tty", ATTRS{idVendor}=="1d6b", ATTRS{idProduct}=="0104", ATTRS{manufacturer}=="NixOS", ATTRS{product}=="serial", TAG+="uaccess"
+    '')
+  ];
+  # A remote builder's binary cache, through an SSH tunnel. Not a default
+  # substituter (the tunnel is mostly down): `--option extra-substituters
+  # http://localhost:5000` per build. Each builder instance has its own key.
+  nix.settings = {
+    trusted-substituters = [ "http://localhost:5000" ];
+    trusted-public-keys = [
+      "remote-builder-1:redacted"
+      "remote-builder-2:redacted"
+    ];
+    # Firmware for fused Jetsons: the
+    # key set in RAM at /run/keys/jetson only while signing and flashing; the
+    # signing builds see it through the sandbox ("?": fine while it's absent).
+    extra-sandbox-paths = [ "/run/keys/jetson?" ];
+    extra-system-features = [ "redacted-system-feature" ];
+  };
+
   topology.self.icon = "devices.laptop";
 }

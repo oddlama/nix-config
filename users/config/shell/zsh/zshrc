@@ -318,6 +318,19 @@ setopt auto_menu
 # Move cursor to end of word if there was only one match
 setopt always_to_end
 
+# --------------------------------------------------------------------------------
+# Cursor
+
+# Show a steady bar cursor at every prompt. Kitty does this by default, but
+# Ghostty-based terminals (herdr) start with a block, and programs like nvim
+# leave their own shape behind. The Linux console doesn't understand DECSCUSR
+# and would print it.
+function __cursor_beam() {
+	[[ $TERM == (linux|dumb) ]] || print -n '\e[6 q'
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd __cursor_beam
+
 function mcd() {
 	mkdir -p "$1"
 	cd "$1"

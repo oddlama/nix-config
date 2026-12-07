@@ -17,8 +17,10 @@ in
     network = "internet";
   };
 
-  # Forwarding required for forgejo 9922->22
+  # Forwarding required for forgejo 9922->22 and between the dev wireguard's peers.
+  # IPv6 can only be forwarded globally, not per interface.
   boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
+  boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = 1;
 
   boot.initrd.systemd.network = {
     enable = true;
@@ -43,6 +45,8 @@ in
       ];
       matchConfig.MACAddress = icfg.mac;
       networkConfig.IPv6PrivacyExtensions = "yes";
+      # IPv6 forwarding makes networkd ignore RAs by default. Keep accepting them.
+      networkConfig.IPv6AcceptRA = true;
       linkConfig.RequiredForOnline = "routable";
     };
   };
@@ -52,8 +56,19 @@ in
     after = [ "conntrack" ];
     rules = [ "ct status dnat accept" ];
   };
+  networking.nftables.firewall.rules.forward-dev-vpn-traffic = {
+    from = [ "wg-dev" ];
+    to = [ "wg-dev" ];
+    verdict = "accept";
+  };
 
   globals.wireguard.proxy-sentinel = {
+    host = config.networking.fqdn;
+    openFirewall = true;
+    hosts.${config.node.name}.server = true;
+  };
+
+  globals.wireguard.dev = {
     host = config.networking.fqdn;
     openFirewall = true;
     hosts.${config.node.name}.server = true;

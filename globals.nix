@@ -70,6 +70,19 @@ in
           ward-vaultwarden.id = 142;
         };
       };
+
+      # Development machines, wherever they are, reaching each other through sentinel
+      dev = {
+        port = 51445;
+        cidrv4 = "10.45.0.0/24";
+        cidrv6 = "fd00:45::/120";
+        hosts = {
+          kroma.id = 186;
+          nom.id = 117;
+          obenix.id = 60;
+          sentinel.id = 29;
+        };
+      };
     };
 
     net = {

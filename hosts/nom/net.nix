@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, globals, ... }:
 let
   lan1 = {
     DHCP = "yes";
@@ -13,11 +13,12 @@ in
     # NetworkManager (with wpa_supplicant) instead of iwd + networkd, so that
     # UniFi Endpoint can provision WiFi and wired 802.1X connections.
     # systemd-networkd stays enabled from the base config but no longer
-    # manages lan1 or wlan1.
+    # manages lan1 or wlan1, only the wireguard interfaces.
     networkmanager = {
       enable = true;
       dns = "systemd-resolved";
       connectionConfig."ipv6.ip6-privacy" = 2;
+      unmanaged = [ "interface-name:${globals.wireguard.dev.hosts.${config.node.name}.linkName}" ];
     };
     # Probes every serial device, which interferes with flashing dev boards.
     modemmanager.enable = false;

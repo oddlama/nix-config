@@ -5,6 +5,7 @@ let
     matchConfig.MACAddress = config.repo.secrets.local.networking.interfaces.lan1.mac;
     networkConfig.IPv6PrivacyExtensions = true;
   };
+  dev = globals.wireguard.dev.hosts.${config.node.name};
 in
 {
   networking = {
@@ -18,7 +19,7 @@ in
       enable = true;
       dns = "systemd-resolved";
       connectionConfig."ipv6.ip6-privacy" = 2;
-      unmanaged = [ "interface-name:${globals.wireguard.dev.hosts.${config.node.name}.linkName}" ];
+      unmanaged = [ "interface-name:${dev.linkName}" ];
     };
     # Probes every serial device, which interferes with flashing dev boards.
     modemmanager.enable = false;
@@ -49,4 +50,10 @@ in
       "wlan1"
     ];
   };
+
+  # UniFi Endpoint's VPN (ui-vpn) is a wg-quick full tunnel: whatever lacks its
+  # fwmark 51820 (0xca6c) goes into it, also dev's encrypted packets, which
+  # never arrive. With that mark they take the regular route, like ui-vpn's own.
+  # Mullvad still tunnels them, since it routes by a mark of its own.
+  systemd.network.netdevs.${dev.unitConfName}.wireguardConfig.FirewallMark = 51820;
 }

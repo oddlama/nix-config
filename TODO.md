@@ -35,6 +35,12 @@ Every node has an `ssh-mldsa44-ed25519` host key next to its ed25519 one
 - [ ] Except forgejo's ssh (ward-forgejo, git over port 9922 through sentinel): keep
       ed25519 there for git clients without ML-DSA.
 
+## Keys
+
+- [ ] Retire the `github3` ssh alias and its plain `~/.ssh/id_ed25519`
+      (`users/malte/ssh.nix`, persisted in `hosts/nom/default.nix`) once skagent keeps
+      keys in the TPM.
+
 ## Noticed
 
 - [ ] envoy doesn't evaluate: `services.stalwart.stateVersion` has no value.

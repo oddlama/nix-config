@@ -35,11 +35,6 @@
   services.nginx.enable = true;
   services.nginx.recommendedSetup = true;
 
-  meta.promtail = {
-    enable = true;
-    proxy = "sentinel";
-  };
-
   # Connect safely via wireguard to skip authentication
   networking.hosts.${globals.wireguard.proxy-sentinel.hosts.${config.node.name}.ipv4} = [
     globals.services.influxdb.domain

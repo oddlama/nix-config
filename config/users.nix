@@ -15,11 +15,9 @@
       nscd = uidGid 996;
       polkituser = uidGid 995;
       microvm = uidGid 994;
-      promtail = uidGid 993;
       grafana = uidGid 992;
       acme = uidGid 991;
       kanidm = uidGid 990;
-      loki = uidGid 989;
       vaultwarden = uidGid 988;
       oauth2-proxy = uidGid 987;
       influxdb2 = uidGid 986;

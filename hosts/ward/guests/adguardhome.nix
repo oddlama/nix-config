@@ -118,7 +118,6 @@ in
             globals.services.mealie.domain
             globals.services.immich.domain
             globals.services.influxdb.domain
-            globals.services.loki.domain
             globals.services.paperless.domain
             globals.services.part-db.domain
             globals.services.home-assistant.domain

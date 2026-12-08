@@ -25,12 +25,6 @@ in
     group = "grafana";
   };
 
-  age.secrets.grafana-loki-basic-auth-password = {
-    generator.script = "alnum";
-    mode = "440";
-    group = "grafana";
-  };
-
   age.secrets.grafana-influxdb-token-machines = {
     generator.script = "alnum";
     generator.tags = [ "influxdb" ];
@@ -77,10 +71,6 @@ in
   };
 
   nodes.sentinel = {
-    age.secrets.loki-basic-auth-hashes.generator.dependencies = [
-      config.age.secrets.grafana-loki-basic-auth-password
-    ];
-
     services.nginx = {
       upstreams.grafana = {
         servers."${
@@ -150,7 +140,6 @@ in
 
   networking.hosts.${globals.wireguard.proxy-home.hosts.ward-web-proxy.ipv4} = [
     globals.services.influxdb.domain # technically a duplicate (see ./common.nix)...
-    globals.services.loki.domain
   ];
 
   services.grafana = {
@@ -221,16 +210,6 @@ in
           jsonData.version = "Flux";
           jsonData.organization = "home";
           jsonData.defaultBucket = "home_assistant";
-        }
-        {
-          name = "Loki";
-          type = "loki";
-          access = "proxy";
-          url = "https://${globals.services.loki.domain}";
-          orgId = 1;
-          basicAuth = true;
-          basicAuthUser = "${config.node.name}+grafana-loki-basic-auth-password";
-          secureJsonData.basicAuthPassword = "$__file{${config.age.secrets.grafana-loki-basic-auth-password.path}}";
         }
       ];
       dashboards.settings.providers = [

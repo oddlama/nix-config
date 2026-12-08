@@ -52,11 +52,6 @@
     }
   ];
 
-  meta.promtail = {
-    enable = true;
-    proxy = "sentinel";
-  };
-
   # Connect safely via wireguard to skip authentication
   networking.hosts.${globals.wireguard.proxy-home.hosts.ward-web-proxy.ipv4} = [
     globals.services.influxdb.domain

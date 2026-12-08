@@ -16,7 +16,6 @@ let
     globals.services.mealie.domain
     globals.services.immich.domain
     globals.services.influxdb.domain
-    globals.services.loki.domain
     globals.services.paperless.domain
     globals.services.part-db.domain
     globals.services.home-assistant.domain
@@ -55,11 +54,6 @@ in
     "sdhci_pci"
     "r8169"
   ];
-
-  meta.promtail = {
-    enable = true;
-    proxy = "sentinel";
-  };
 
   # Connect safely via wireguard to skip authentication
   networking.hosts.${globals.wireguard.proxy-home.hosts.ward-web-proxy.ipv4} = [

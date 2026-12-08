@@ -61,8 +61,6 @@ I've included the major components in the lists below.
 🧱 Minecraft | PaperMC | [Link](./hosts/sire/guests/minecraft.nix) | Minecraft game server. Autostart on connect, systemd service with background console, automatic backups
 🐒 Local LLM | llama-cpp & open-webui | [Link](./hosts/sire/ai.nix) | Local LLM on the host GPUs, [open-webui](./hosts/sire/guests/ai.nix) for AI Chat
 📊 Dashboard | Grafana | [Link](./hosts/sire/guests/grafana.nix) | Logs and metrics dashboard and alerting
-📔 Logs DB | Loki | [Link](./hosts/sire/guests/loki.nix) | Central log aggregation service
-📔 Logs Agent | Promtail | [Link](./modules/promtail.nix) | Log shipping agent
 📚 TSDB | Influxdb2 | [Link](./hosts/sire/guests/influxdb.nix) | Time series database for storing host metrics
 ⏱️  Metrics | Telegraf | [Link](./modules/telegraf.nix) | Per-host collection of metrics
 

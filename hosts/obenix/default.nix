@@ -56,11 +56,6 @@
     }
   ];
 
-  meta.promtail = {
-    enable = true;
-    proxy = "sentinel";
-  };
-
   # This host is not in the home network, so reach influxdb through
   # sentinel instead. Connect safely via wireguard to skip authentication.
   networking.hosts.${globals.wireguard.proxy-sentinel.hosts.sentinel.ipv4} = [

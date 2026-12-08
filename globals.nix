@@ -33,7 +33,6 @@ in
           sire-grafana.id = 221;
           sire-immich.id = 225;
           sire-influxdb.id = 141;
-          sire-loki.id = 109;
           sire-paperless.id = 147;
           sire-part-db.id = 40;
           sire-samba.id = 38;
@@ -59,7 +58,6 @@ in
           sire-grafana.id = 221;
           sire-immich.id = 225;
           sire-influxdb.id = 141;
-          sire-loki.id = 109;
           sire-minecraft.id = 163;
           sire-paperless.id = 147;
           sire.id = 14;

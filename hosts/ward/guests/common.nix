@@ -5,11 +5,6 @@
   ...
 }:
 {
-  meta.promtail = {
-    enable = true;
-    proxy = "sentinel";
-  };
-
   # Connect safely via wireguard to skip http authentication
   networking.hosts.${
     if globals.wireguard ? proxy-home then

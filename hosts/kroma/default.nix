@@ -58,11 +58,6 @@
 
   graphical.gaming.enable = true;
 
-  #meta.promtail = {
-  #  enable = true;
-  #  proxy = "sentinel";
-  #};
-
   ## Connect safely via wireguard to skip authentication
   #networking.hosts.${globals.wireguard.proxy-sentinel.hosts.sentinel.ipv4} = [globals.services.influxdb.domain];
   #meta.telegraf = {

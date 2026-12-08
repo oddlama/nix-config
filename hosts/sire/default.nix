@@ -39,11 +39,6 @@
   ];
   systemd.units."dev-tpmrm0.device".enable = false; # https://github.com/systemd/systemd/issues/33412
 
-  meta.promtail = {
-    enable = true;
-    proxy = "sentinel";
-  };
-
   hardware.nvidia-container-toolkit.enable = true;
   virtualisation.containers.enable = true;
   virtualisation.podman = {
@@ -153,7 +148,6 @@
       }
       // mkMicrovm "grafana" { }
       // mkMicrovm "influxdb" { }
-      // mkMicrovm "loki" { }
       // mkMicrovm "paperless" {
         enablePaperlessDataset = true;
       }

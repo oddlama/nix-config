@@ -4,6 +4,22 @@
   pkgs,
   ...
 }:
+let
+  # The initrd's ssh host keys, as agenix secrets initrd_host_<name>_key: their
+  # ssh-keygen type, and the agenix generator (ssh-ed25519 is agenix-rekey's,
+  # ssh-mldsa44-ed25519 is in secrets.nix).
+  initrdHostKeys = {
+    ed25519 = {
+      type = "ed25519";
+      generator = "ssh-ed25519";
+    };
+    mldsa44_ed25519 = {
+      type = "ssh-mldsa44-ed25519";
+      generator = "ssh-mldsa44-ed25519";
+    };
+  };
+  initrdHostKeyPath = name: config.age.secrets."initrd_host_${name}_key".path;
+in
 {
   config = lib.mkMerge [
     {
@@ -20,23 +36,32 @@
           KbdInteractiveAuthentication = false;
           PermitRootLogin = "yes";
         };
+        # The post-quantum key next to ed25519, which stays until clients prefer
+        # the new one (TODO.md). sshd-keygen creates it through impermanence's
+        # symlink into /persist on the first deploy.
         hostKeys = [
           {
             path = "/etc/ssh/ssh_host_ed25519_key";
             type = "ed25519";
+          }
+          {
+            path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+            type = "ssh-mldsa44-ed25519";
           }
         ];
       };
     }
     # Enable initrd-ssh unlock for non-virtualized hosts
     (lib.mkIf (config.node.type == "host") {
-      age.secrets.initrd_host_ed25519_key.generator.script = "ssh-ed25519";
+      age.secrets = lib.mapAttrs' (
+        name: key: lib.nameValuePair "initrd_host_${name}_key" { generator.script = key.generator; }
+      ) initrdHostKeys;
 
       boot.initrd.network.enable = true;
       boot.initrd.network.ssh = {
         enable = true;
         port = 4;
-        hostKeys = [ config.age.secrets.initrd_host_ed25519_key.path ];
+        hostKeys = map initrdHostKeyPath (lib.attrNames initrdHostKeys);
       };
 
       # Make sure that there is always a valid initrd hostkey available that can be installed into
@@ -46,10 +71,12 @@
       # The correct initrd host-key will be installed with the next update after the host is booted
       # for the first time, and the secrets were rekeyed for the the new host identity.
       system.activationScripts.agenixEnsureInitrdHostkey = {
-        text = ''
-          [[ -e ${config.age.secrets.initrd_host_ed25519_key.path} ]] \
-            || ${pkgs.openssh}/bin/ssh-keygen -t ed25519 -N "" -f ${config.age.secrets.initrd_host_ed25519_key.path}
-        '';
+        text = lib.concatStrings (
+          lib.mapAttrsToList (name: key: ''
+            [[ -e ${initrdHostKeyPath name} ]] \
+              || ${pkgs.openssh}/bin/ssh-keygen -t ${key.type} -N "" -f ${initrdHostKeyPath name}
+          '') initrdHostKeys
+        );
         deps = [
           "agenixInstall"
           "users"

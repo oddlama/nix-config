@@ -33,6 +33,11 @@
     localStorageDir = inputs.self.outPath + "/secrets/rekeyed/${config.node.name}";
   };
 
+  # Like agenix-rekey's ssh-ed25519, for the initrd's post-quantum host key (ssh.nix)
+  age.generators.ssh-mldsa44-ed25519 =
+    { name, pkgs, ... }:
+    ''(exec 3>&1; ${pkgs.openssh}/bin/ssh-keygen -q -t ssh-mldsa44-ed25519 -N "" -C ${lib.escapeShellArg "${config.node.name}:${name}"} -f /proc/self/fd/3 <<<y >/dev/null 2>&1; true)'';
+
   age.generators.basic-auth =
     {
       pkgs,

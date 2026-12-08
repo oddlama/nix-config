@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -33,7 +34,7 @@ in
         options.useACMEWildcardHost = mkOption {
           type = types.bool;
           default = false;
-          description = ''Automatically set useACMEHost with the correct wildcard domain for the virtualHosts's main domain.'';
+          description = "Automatically set useACMEHost with the correct wildcard domain for the virtualHosts's main domain.";
         };
         config =
           let
@@ -60,4 +61,18 @@ in
   config.security.acme.certs = genAttrs config.security.acme.wildcardDomains (domain: {
     extraDomainNames = [ "*.${domain}" ];
   });
+
+  # A wildcard certificate comes with a wildcard DNS record here, which makes
+  # _acme-challenge.<domain> resolve as its CNAME (to the domain itself). lego
+  # would follow it and put the challenge's TXT record on the domain, where it
+  # never checks out. Not following it, lego writes _acme-challenge.<domain>, and
+  # an explicit record takes precedence over the wildcard. Propagation is checked
+  # through Cloudflare's resolver (the DNS provider everywhere here), not the
+  # local one, which caches the answer from before.
+  config.security.acme.defaults = mkIf (config.security.acme.wildcardDomains != [ ]) {
+    environmentFile = pkgs.writeText "lego-environment" ''
+      LEGO_DISABLE_CNAME_SUPPORT=true
+    '';
+    dnsResolver = "1.1.1.1:53";
+  };
 }

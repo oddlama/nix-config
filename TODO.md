@@ -9,10 +9,12 @@ Every node creates its own post-quantum age identity on activation
 next to the ssh host key. A node's copies are encrypted to it once its recipient is
 in `<secretsDir>/host.pq.pub`.
 
-- [ ] Deploy every host, then collect the recipients (obenix has no ssh alias, so
-      through the dev wireguard):
-      `nix run .#collect-host-recipients -- envoy kroma nom obenix=root@10.45.0.60 sausebiene sentinel sire ward`.
-      Commit the `host.pq.pub` files, `skagent batch -- agenix rekey`, deploy again.
+- [ ] Deploy every host, then collect the recipients:
+      `nix run .#collect-host-recipients -- <host>...` (sire and ward bring their
+      guests). Commit the `host.pq.pub` files, `skagent batch -- agenix rekey`, deploy
+      again. Done for nom, obenix and sentinel; left: envoy, kroma, sausebiene, sire,
+      ward and the guests. A host's first deploy with the new initrd key needs
+      `deploy <host> test` before `switch`.
 - [ ] Once every node is rekeyed to its post-quantum recipient: drop
       `/persist/etc/ssh/ssh_host_ed25519_key` from `age.identityPaths`
       (`config/impermanence.nix`), so that no secret depends on a classic key anymore.

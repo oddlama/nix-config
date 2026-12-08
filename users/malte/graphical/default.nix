@@ -39,7 +39,7 @@
       pkgs.obsidian
       pkgs.affine
       pkgs.pavucontrol
-      pkgs.pinentry-gnome3 # For yubikey, gnome = gtk3 variant
+      pkgs.pinentry-gnome3 # rage asks for the YubiKey's PIV PIN with it (agenix, repo secrets), gnome = gtk3 variant
       pkgs.thunderbird
       pkgs.xdg-utils
       pkgs.dragon-drop

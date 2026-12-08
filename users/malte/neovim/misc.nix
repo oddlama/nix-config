@@ -80,8 +80,6 @@
       text-case-nvim
       # camelcase (and similar) word motions and textobjects
       vim-wordmotion
-      # Gpg integration
-      vim-gnupg
       # TODO temporary
       vim-startuptime
     ];

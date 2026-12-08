@@ -7,11 +7,7 @@
   ...
 }:
 let
-  # The desktop, and gpg for what's left on it (pass, Thunderbird)
-  desktopOnly = [
-    ./graphical
-    ./gpg.nix
-  ];
+  desktopOnly = [ ./graphical ];
 in
 lib.optionalAttrs (!minimal) {
   users.groups.malte.gid = config.users.users.malte.uid;
@@ -46,21 +42,6 @@ lib.optionalAttrs (!minimal) {
 
   repo.secretFiles.user-malte = ./secrets/user.nix.age;
 
-  # For gpg.nix
-  age.secrets = lib.mkIf config.graphical.enable {
-    my-gpg-pubkey-yubikey = {
-      rekeyFile = ./secrets/yubikey.gpg.age;
-      group = "malte";
-      mode = "640";
-    };
-
-    "my-gpg-yubikey-keygrip.tar" = {
-      rekeyFile = ./secrets/gpg-keygrip.tar.age;
-      group = "malte";
-      mode = "640";
-    };
-  };
-
   home-manager.users.malte = {
     imports = lib.filter (module: config.graphical.enable || !lib.elem module desktopOnly) [
       ../config
@@ -69,7 +50,6 @@ lib.optionalAttrs (!minimal) {
       ./neovim
 
       ./git.nix
-      ./gpg.nix
       ./skagent.nix
       ./ssh.nix
     ];

@@ -37,6 +37,5 @@ lib.optionalAttrs (!minimal) {
       config.theme = "TwoDark";
     };
     fzf.enable = true;
-    gpg.enable = true;
   };
 }

@@ -23,7 +23,7 @@
 
       # Needed for gtk
       programs.dconf.enable = true;
-      # Required for gnome3 pinentry
+      # gcr's prompter, for pinentry-gnome3 and gnome-keyring's password prompts
       services.dbus.packages = [ pkgs.gcr_3 ];
       services.printing.enable = true;
       services.printing.drivers = [ pkgs.epson-escpr ];

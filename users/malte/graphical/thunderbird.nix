@@ -35,7 +35,6 @@
 
     profiles.personal = {
       isDefault = true;
-      withExternalGnupg = true;
 
       settings = {
         "mail.identity.default.archive_enabled" = true;

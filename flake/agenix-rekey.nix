@@ -20,7 +20,7 @@
     # the first identity whose key is missing. backup.pq.pub is an offline
     # `age-keygen -pq` key.
     secretsConfig = {
-      masterIdentities = [ ../secrets/master-yk12764721-yk15209174.skagent.pub ];
+      masterIdentities = [ ../secrets/master-yk15209174-yk12764721.skagent.pub ];
       extraEncryptionPubkeys = [ ../secrets/backup.pq.pub ];
     };
   };

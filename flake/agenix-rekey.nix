@@ -10,10 +10,15 @@
 
   flake = {
     # The identities that are used to rekey agenix secrets and to
-    # decrypt all repository-wide secrets.
+    # decrypt all repository-wide secrets. Both are post-quantum (age1pq1, an
+    # mlkem768x25519 stanza each), and a file can't mix them with classic
+    # recipients. master.skagent.pub is skagent's age identity on the YubiKey
+    # (`skagent age identity`), decrypting through the agent with a touch, or one
+    # touch for many files: `skagent batch -- agenix rekey`. backup.pq.pub is an
+    # offline `age-keygen -pq` key.
     secretsConfig = {
-      masterIdentities = [ ../secrets/yk1-nix-rage.pub ];
-      extraEncryptionPubkeys = [ ../secrets/backup.pub ];
+      masterIdentities = [ ../secrets/master.skagent.pub ];
+      extraEncryptionPubkeys = [ ../secrets/backup.pq.pub ];
     };
   };
 

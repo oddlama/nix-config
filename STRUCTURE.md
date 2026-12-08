@@ -38,8 +38,8 @@ Make sure to utilize the github search if you know what you need!
 
 - `secrets/` Global secrets and age identities
   - `global.nix.age` Repository-wide global secrets. Will be merged with regular globals, structure is defined by `modules/globals.nix`.
-  - `backup.pub` Backup age-identity in case I ever lose my YubiKey or it breaks.
-  - `yk1-nix-rage.pub` Master YubiKey split-identity. Used as a key-grab.
+  - `master.skagent.pub` Master identity: skagent's post-quantum age identity on my YubiKey. Holds no secret.
+  - `backup.pq.pub` Post-quantum backup recipient (an offline `age-keygen -pq` key) in case I ever lose my YubiKey or it breaks.
 
 - `users/` User account configuration mostly via home-manager.
   This is the place to look for my dotfiles.

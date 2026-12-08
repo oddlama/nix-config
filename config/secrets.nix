@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  pkgs,
   ...
 }:
 {
@@ -18,6 +19,13 @@
       masterIdentities
       extraEncryptionPubkeys
       ;
+    # age-plugin-skagent for the master identity, age-plugin-pq (age >= 1.3) for
+    # rage to encrypt to the backup's age1pq1 recipient. Plugins on the PATH come
+    # first, so the plugin next to the running agent answers, as skagent requires.
+    agePlugins = [
+      inputs.skagent.packages.${pkgs.stdenv.hostPlatform.system}.default
+      pkgs.age
+    ];
 
     hostPubkey = config.node.secretsDir + "/host.pub";
     storageMode = "local";

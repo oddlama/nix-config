@@ -121,6 +121,7 @@
         ./flake/iso.nix
         ./flake/pkgs.nix
         ./flake/storage-box.nix
+        ./flake/wireguard.nix
         ./topology/flake-module.nix
         (inputs.nixos-extra-modules + "/flake-modules/globals.nix")
       ];

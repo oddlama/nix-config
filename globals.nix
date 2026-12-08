@@ -81,6 +81,9 @@ in
           nom.id = 117;
           obenix.id = 60;
           sentinel.id = 29;
+          # Android phone, a peer outside this flake. Its wg-quick config as a QR code:
+          # nix run .#wg-quick-qr -- dev phone
+          phone.id = 77;
         };
       };
     };

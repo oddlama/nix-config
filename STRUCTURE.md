@@ -38,7 +38,7 @@ Make sure to utilize the github search if you know what you need!
 
 - `secrets/` Global secrets and age identities
   - `global.nix.age` Repository-wide global secrets. Will be merged with regular globals, structure is defined by `modules/globals.nix`.
-  - `master.skagent.pub` Master identity: skagent's post-quantum age identity on my YubiKey. Holds no secret.
+  - `master-yk12764721-yk15209174.skagent.pub` Master identity: skagent's post-quantum age identities on two YubiKeys (by serial), either of which decrypts. Holds no secret.
   - `backup.pq.pub` Post-quantum backup recipient (an offline `age-keygen -pq` key) in case I ever lose my YubiKey or it breaks.
 
 - `users/` User account configuration mostly via home-manager.

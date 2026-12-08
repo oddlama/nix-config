@@ -117,6 +117,7 @@
         ./flake/agenix-rekey.nix
         ./flake/devshell.nix
         ./flake/globals.nix
+        ./flake/host-recipients.nix
         ./flake/hosts.nix
         ./flake/iso.nix
         ./flake/pkgs.nix

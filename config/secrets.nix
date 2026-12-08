@@ -5,6 +5,15 @@
   pkgs,
   ...
 }:
+let
+  # This node's own post-quantum age identity, which agenix decrypts with next to
+  # the ssh host key. Created on the node, so it never leaves it. Its recipient
+  # goes into <secretsDir>/host.pq.pub (`nix run .#collect-host-recipients`), and
+  # from then on the node's copies are encrypted to it. See TODO.md for the rest.
+  hostPqKey = "/persist/etc/age/host.pq.key";
+  hostPqPub = "/persist/etc/age/host.pq.pub";
+  hostPqRecipient = config.node.secretsDir + "/host.pq.pub";
+in
 {
   # Define local repo secrets
   repo.secretFiles =
@@ -27,11 +36,14 @@
       pkgs.age
     ];
 
-    hostPubkey = config.node.secretsDir + "/host.pub";
+    hostPubkey =
+      if lib.pathExists hostPqRecipient then hostPqRecipient else config.node.secretsDir + "/host.pub";
     storageMode = "local";
     generatedSecretsDir = inputs.self.outPath + "/secrets/generated/${config.node.name}";
     localStorageDir = inputs.self.outPath + "/secrets/rekeyed/${config.node.name}";
   };
+
+  age.identityPaths = [ hostPqKey ];
 
   # Like agenix-rekey's ssh-ed25519, for the initrd's post-quantum host key (ssh.nix)
   age.generators.ssh-mldsa44-ed25519 =
@@ -91,8 +103,29 @@
   # to create a link called /run/agenix. Agenix should probably fail in this case,
   # but doesn't and instead puts the generation link into the existing directory.
   # TODO See https://github.com/ryantm/agenix/pull/187.
-  system.activationScripts = lib.mkIf (config.age.secrets != { }) {
-    removeAgenixLink.text = "[[ ! -L /run/agenix ]] && [[ -d /run/agenix ]] && rm -rf /run/agenix";
-    agenixNewGeneration.deps = [ "removeAgenixLink" ];
-  };
+  system.activationScripts = lib.mkMerge [
+    {
+      # The host's post-quantum age identity (hostPqKey above)
+      agenixEnsureHostPqIdentity = {
+        text = ''
+          if [[ ! -s ${hostPqKey} ]]; then
+            mkdir -p ${dirOf hostPqKey}
+            (umask 077 && ${lib.getExe' pkgs.age "age-keygen"} -pq -o ${hostPqKey}.tmp 2>/dev/null)
+            mv ${hostPqKey}.tmp ${hostPqKey}
+          fi
+          if [[ ! -s ${hostPqPub} ]]; then
+            ${lib.getExe' pkgs.age "age-keygen"} -y ${hostPqKey} > ${hostPqPub}.tmp
+            mv ${hostPqPub}.tmp ${hostPqPub}
+          fi
+        '';
+        deps = [ "specialfs" ];
+      };
+    }
+    (lib.mkIf (config.age.secrets != { }) {
+      # agenix skips identities that don't exist (yet), so make it first
+      agenixInstall.deps = [ "agenixEnsureHostPqIdentity" ];
+      removeAgenixLink.text = "[[ ! -L /run/agenix ]] && [[ -d /run/agenix ]] && rm -rf /run/agenix";
+      agenixNewGeneration.deps = [ "removeAgenixLink" ];
+    })
+  ];
 }

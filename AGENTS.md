@@ -15,6 +15,7 @@ See `README.md` for the host list and service overview and `STRUCTURE.md` for a 
 - `globals.nix` and `modules/globals.nix`: the definition and schema of `globals` (networks, wireguard IDs, domains, services, monitoring). `flake/globals.nix` lists the allowed top-level keys.
 - `topology/`: the nix-topology diagram config.
 - `secrets/`: master/backup age pubkeys, `global.nix.age`, and the agenix-rekey output (`generated/<node>/`, `rekeyed/<node>/`).
+- `TODO.md`: work that is started but not finished, like the move to post-quantum host keys. Keep it current.
 - Tests: `modules/tests/`, `hosts/sire/tests/`, and `pkgs/tests/`. These are **not** wired into `flake checks`. They're run manually, and the invocation is in each file's header comment or in `modules/antirion.md`.
 
 ## Non-obvious things

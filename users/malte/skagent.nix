@@ -23,8 +23,10 @@
     };
 
     # skagent shows an emoji for an SSH key, not for a YubiKey, so each key has
-    # its YubiKey's. Personal (15209174, 🫪) holds no SSH key, only an age identity.
+    # its YubiKey's.
     keys = {
+      # ssh:personal, on Personal
+      "SHA256:iAoIT3NQh+AVNzeeKhJ84I8JVvzhGLsQ0Ra5z4EJuGQ".emoji = "🫪";
       # ssh:personal, on Personal Backup
       "SHA256:3WbrWtDONPeyfyiKJAsW1cBhwaQQj0DKXWDesyaaPrk".emoji = "🧿";
     };

@@ -7,8 +7,9 @@
 {
   users.users.root = {
     inherit (globals.root) hashedPassword;
-    openssh.authorizedKeys.keys = [
-      "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAICB1r4qkbAwGGo/LEiEXlzFeAVr3NDUyFFLLHF9X5uhaAAAADHNzaDpwZXJzb25hbA== yubikey:12764721"
+    openssh.authorizedKeys.keys = with import ../malte/keys.nix; [
+      personal
+      personalBackup
     ];
     shell = pkgs.zsh;
   };

@@ -5,8 +5,7 @@
   ...
 }:
 let
-  # Resident FIDO2 key (ssh:personal) on the YubiKey, served by skagent
-  personalKey = "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAICB1r4qkbAwGGo/LEiEXlzFeAVr3NDUyFFLLHF9X5uhaAAAADHNzaDpwZXJzb25hbA== yubikey:12764721";
+  keys = import ./keys.nix;
   withSkagent = config.services.skagent.enable;
 in
 {
@@ -32,14 +31,21 @@ in
     # from where it runs signs (ssh -A).
     signing = {
       format = "ssh";
-      key = lib.mkIf (!withSkagent) "key::${personalKey}";
+      key = lib.mkIf (!withSkagent) "key::${keys.personal}";
       allowedSigners = ''
-        oddlama@oddlama.org namespaces="git" ${personalKey}
+        oddlama@oddlama.org namespaces="git" ${keys.personal}
+        oddlama@oddlama.org namespaces="git" ${keys.personalBackup}
       '';
     };
     settings = {
       gpg.ssh.defaultKeyCommand = lib.mkIf withSkagent "${lib.getExe config.services.skagent.package} git-signing-key";
-      skagent = lib.mkIf withSkagent { signingKey = "key::${personalKey}"; };
+      # Personal, else Personal Backup: whichever YubiKey is plugged in
+      skagent = lib.mkIf withSkagent {
+        signingKey = [
+          "key::${keys.personal}"
+          "key::${keys.personalBackup}"
+        ];
+      };
       core.pager = "${pkgs.delta}/bin/delta";
       delta = {
         hyperlinks = true;

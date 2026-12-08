@@ -25,10 +25,12 @@ in
   };
 
   config = mkIf (!minimal && cfg.enable) {
+    # No group: promtail left nixpkgs (services.promtail below is commented out),
+    # and agenix's chown fails for a group that doesn't exist. Give the secret the
+    # group of whatever ships the logs next.
     age.secrets.promtail-loki-basic-auth-password = {
       generator.script = "alnum";
       mode = "440";
-      group = "promtail";
     };
 
     nodes.${cfg.proxy}.age.secrets.loki-basic-auth-hashes.generator.dependencies = [

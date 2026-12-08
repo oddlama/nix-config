@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   pkgs,
   lib,
@@ -99,18 +100,15 @@
   ];
   # A remote builder's binary cache, through an SSH tunnel. Not a default
   # substituter (the tunnel is mostly down): `--option extra-substituters
-  # http://localhost:5000` per build. Each builder instance has its own key.
+  # http://localhost:5000` per build. Its keys are in the local repo secrets.
   nix.settings = {
     trusted-substituters = [ "http://localhost:5000" ];
-    trusted-public-keys = [
-      "remote-builder-1:redacted"
-      "remote-builder-2:redacted"
-    ];
-    # Firmware for fused Jetsons: the
-    # key set in RAM at /run/keys/jetson only while signing and flashing; the
-    # signing builds see it through the sandbox ("?": fine while it's absent).
+    trusted-public-keys = config.repo.secrets.local.work.trustedPublicKeys;
+    # Firmware for fused Jetsons: the key set in RAM at /run/keys/jetson only
+    # while signing and flashing; the signing builds see it through the sandbox
+    # ("?": fine while it's absent), and require a system feature (repo secrets).
     extra-sandbox-paths = [ "/run/keys/jetson?" ];
-    extra-system-features = [ "redacted-system-feature" ];
+    extra-system-features = config.repo.secrets.local.work.systemFeatures;
   };
 
   topology.self.icon = "devices.laptop";

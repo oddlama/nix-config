@@ -30,6 +30,9 @@
     debug.honor-xdg-activation-with-invalid-serial = [ ];
   };
 
+  # German dates and Monday as first day of the week, for noctalia only
+  systemd.user.services.noctalia.Service.Environment = [ "LC_TIME=de_DE.UTF-8" ];
+
   programs.noctalia = {
     enable = true;
     systemd.enable = true;

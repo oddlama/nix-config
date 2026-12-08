@@ -28,6 +28,9 @@
       services.printing.enable = true;
       services.printing.drivers = [ pkgs.epson-escpr ];
 
+      # noctalia takes date formatting and the first day of the week from LC_TIME
+      i18n.extraLocales = [ "de_DE.UTF-8/UTF-8" ];
+
       # For some reason this is default enabled by this file
       # https://github.com/nixos/nixpkgs/blob/master/nixos/modules/services/misc/graphical-desktop.nix
       services.speechd.enable = false;

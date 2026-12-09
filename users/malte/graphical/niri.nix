@@ -12,6 +12,8 @@ let
     mkMerge
     getExe
     ;
+  # nom's docking station monitors (output names with serials), from its repo secrets
+  inherit (nixosConfig.repo.secrets.local.niri) dock;
 in
 {
   imports = [
@@ -377,18 +379,66 @@ in
       })
 
       (mkIf (nixosConfig.node.name == "nom") {
-        workspaces = {
-          "1browser".name = "browser";
-          "2default".name = "default";
-          "3term".name = "term";
-          "4term2".name = "term2";
-          "5games".name = "games";
-          "6misc".name = "misc";
-
-          "7comms".name = "comms";
-          "8browser2".name = "browser2";
-          "9notes".name = "notes";
+        # Docked: the secondary monitor left of the primary, and the laptop panel
+        # left of both when its lid is open (niri turns it off when closed). The
+        # monitors are named by their serials, in nom's repo secrets. Undocked, all
+        # workspaces are on the panel. Positions are in logical pixels: 3840 / 1.25
+        # = 3072 wide per monitor, the panel 2880 / 1.5 = 1920, bottoms aligned.
+        outputs = {
+          "eDP-1" = {
+            mode = {
+              width = 2880;
+              height = 1920;
+              refresh = 120.000;
+            };
+            scale = 1.5;
+            position = {
+              x = -3072 - 1920;
+              y = 1728 - 1280;
+            };
+          };
+          ${dock.primary} = {
+            mode = {
+              width = 3840;
+              height = 2160;
+              refresh = 120.000;
+            };
+            scale = 1.25;
+            position = {
+              x = 0;
+              y = 0;
+            };
+          };
+          ${dock.secondary} = {
+            mode = {
+              width = 3840;
+              height = 2160;
+              refresh = 120.000;
+            };
+            scale = 1.25;
+            position = {
+              x = -3072;
+              y = 0;
+            };
+          };
         };
+
+        workspaces =
+          let
+            ws = open-on-output: name: { inherit name open-on-output; };
+          in
+          {
+            "1browser" = ws dock.primary "browser";
+            "2default" = ws dock.primary "default";
+            "3term" = ws dock.primary "term";
+            "4term2" = ws dock.primary "term2";
+            "5games" = ws dock.primary "games";
+            "6misc" = ws dock.primary "misc";
+
+            "7comms" = ws dock.secondary "comms";
+            "8browser2" = ws dock.secondary "browser2";
+            "9notes" = ws dock.secondary "notes";
+          };
 
         binds =
           let

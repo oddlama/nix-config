@@ -1,5 +1,6 @@
 # Malte's resident FIDO2 ssh keys (ssh:personal, served by skagent), one on each
-# personal YubiKey. Root logins, the installer and git signing take them from here.
+# personal YubiKey. Root and malte logins, the installer and git signing take
+# them from here.
 # The work key is in userSecrets (git.work.key).
 {
   # YubiKey 15209174, Personal

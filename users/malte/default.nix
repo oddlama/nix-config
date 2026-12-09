@@ -38,6 +38,10 @@ lib.optionalAttrs (!minimal) {
       }
     ];
     shell = pkgs.zsh;
+    openssh.authorizedKeys.keys = with import ./keys.nix; [
+      personal
+      personalBackup
+    ];
   };
 
   repo.secretFiles.user-malte = ./secrets/user.nix.age;

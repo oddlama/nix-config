@@ -18,22 +18,20 @@
       enable = nixosConfig.graphical.enable;
       popup.appearance = "dark";
 
-      # By serial, as `ykman list --serials` shows it
+      # By serial, as `ykman list --serials` shows it: the name, and the emoji
+      # that is the YubiKey's picture in the popup
       securityKeys = {
-        "15209174".name = "Personal";
-        "12764721".name = "Personal Backup";
-      };
-
-      # skagent shows an emoji for an SSH key, not for a YubiKey, so each key has
-      # its YubiKey's.
-      keys = {
-        # ssh:personal, on Personal
-        "SHA256:iAoIT3NQh+AVNzeeKhJ84I8JVvzhGLsQ0Ra5z4EJuGQ".emoji = "🫪";
-        # ssh:personal, on Personal Backup
-        "SHA256:3WbrWtDONPeyfyiKJAsW1cBhwaQQj0DKXWDesyaaPrk".emoji = "🧿";
+        "15209174" = {
+          name = "Personal";
+          emoji = "🫪";
+        };
+        "12764721" = {
+          name = "Personal Backup";
+          emoji = "🧿";
+        };
       };
     }
-    # The work YubiKey's and its key's, which would identify them
+    # The work YubiKey's, which would identify it
     config.userSecrets.skagent
   ];
 

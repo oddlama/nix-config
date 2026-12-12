@@ -10,6 +10,9 @@
   cargo,
   rustc,
   openssl,
+  pkg-config,
+  sqlite,
+  zstd,
   makeWrapper,
   nix-update-script,
   testers,
@@ -20,12 +23,12 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "affine-server";
-  version = "0.27.3";
+  version = "0.27.4";
   src = fetchFromGitHub {
     owner = "toeverything";
     repo = "AFFiNE";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-GQ56cuJyAtgRz/hHXW7P7stnSNPMbSVS9KHuNLoHpDk=";
+    hash = "sha256-MuzQkiiMUrmFVzHCA5l5hzXm7wA7ChPaKzcrJtc1R3Y=";
   };
 
   patches = [
@@ -36,13 +39,13 @@ stdenv.mkDerivation (finalAttrs: {
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit (finalAttrs) pname version src;
-    hash = "sha256-jtoF+KUo+C9WctKWJHGrvFPYNEWOkehagRYLORBz04A=";
+    hash = "sha256-fQY4DmkbZQljXQzWRNLzaYxdPoenWTbOtjBvqT/HFYE=";
   };
 
   missingHashes = ./affine-server-hashes.json;
   offlineCache = yarn-berry.fetchYarnBerryDeps {
     inherit (finalAttrs) src missingHashes;
-    hash = "sha256-5WFnvgL9yVAX8IMQEPoCpkRgn9hTz/MMDvQil9jWlv4=";
+    hash = "sha256-qOsLgyEluCX0ivMGSfIf8OZf/oA/LiFvmNe80JG7FW8=";
   };
 
   nativeBuildInputs = [
@@ -56,6 +59,13 @@ stdenv.mkDerivation (finalAttrs: {
     openssl
     writableTmpDirAsHomeHook
     makeWrapper
+    pkg-config
+  ];
+  # nixpkgs' cargo hook makes server-native's libsqlite3-sys and zstd-sys link
+  # the system libraries. Its aws-lc-sys predates that and stays vendored.
+  buildInputs = [
+    sqlite
+    zstd
   ];
 
   env = {

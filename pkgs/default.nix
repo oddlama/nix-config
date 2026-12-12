@@ -8,10 +8,6 @@ inputs: [
     {
       affine-server = prev.callPackage ./affine-server.nix {
         prisma-engines = final.prisma-engines_6_8;
-        # AFFiNE's yarn.lock is still at version 8. yarn >=4.14 migrates it to version 9,
-        # which invalidates the locked checksums and forces a network resolution, so the
-        # build needs a yarn from before that change.
-        inherit (pkgs2511) yarn-berry_4;
       };
       antirion = prev.callPackage ./antirion.nix { };
       prisma-engines_6_8 = pkgs2511.callPackage ./prisma-engines.nix { };

@@ -40,7 +40,3 @@ Every node has an `ssh-mldsa44-ed25519` host key next to its ed25519 one
 - [ ] Retire the `github3` ssh alias and its plain `~/.ssh/id_ed25519`
       (`users/malte/ssh.nix`, persisted in `hosts/nom/default.nix`) once skagent keeps
       keys in the TPM.
-
-## Noticed
-
-- [ ] envoy doesn't evaluate: `services.stalwart.stateVersion` has no value.

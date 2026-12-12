@@ -53,6 +53,9 @@ in
 
   services.stalwart = {
     enable = true;
+    # The NixOS version stalwart's data was created with, as system.stateVersion:
+    # before 26.05 it lives in /var/lib/stalwart-mail and runs as stalwart-mail
+    stateVersion = "24.11";
     settings =
       let
         ifthen = field: data: {

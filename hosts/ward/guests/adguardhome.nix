@@ -6,17 +6,19 @@
 }:
 let
   adguardhomeDomain = "adguardhome.${globals.domains.me}";
+  # The web interface's
+  port = 3000;
 in
 {
   globals.wireguard.proxy-sentinel.hosts.${config.node.name}.firewallRuleForNode.sentinel.allowedTCPPorts =
     [
-      config.services.adguardhome.port
+      port
     ];
 
   # Allow home-assistant to access it directly
   globals.wireguard.proxy-home.hosts.${config.node.name}.firewallRuleForNode.sausebiene.allowedTCPPorts =
     [
-      config.services.adguardhome.port
+      port
     ];
 
   globals.services.adguardhome.domain = adguardhomeDomain;
@@ -29,10 +31,7 @@ in
   nodes.sentinel = {
     services.nginx = {
       upstreams.adguardhome = {
-        servers."${
-          globals.wireguard.proxy-sentinel.hosts.${config.node.name}.ipv4
-        }:${toString config.services.adguardhome.port}" =
-          { };
+        servers."${globals.wireguard.proxy-sentinel.hosts.${config.node.name}.ipv4}:${toString port}" = { };
         extraConfig = ''
           zone adguardhome 64k;
           keepalive 2;
@@ -71,9 +70,8 @@ in
   services.adguardhome = {
     enable = true;
     mutableSettings = false;
-    host = "0.0.0.0";
-    port = 3000;
     settings = {
+      http.address = "0.0.0.0:${toString port}";
       dns = {
         bind_hosts = [ globals.net.home-lan.vlans.services.hosts.ward-adguardhome.ipv4 ];
         # allowed_clients = [

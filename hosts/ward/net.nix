@@ -16,7 +16,7 @@
   };
 
   # Reflect mDNS packets between our networks
-  services.avahi.reflector = true;
+  services.avahi.settings.reflector.enable-reflector = true;
 
   boot.initrd.availableKernelModules = [ "8021q" ];
   boot.initrd.systemd.network = {

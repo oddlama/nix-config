@@ -122,6 +122,9 @@ in
       }).overrideAttrs
         (old: {
           patches = (old.patches or [ ]) ++ [ ../../pkgs/omnivoice-loopback-no-auth.patch ];
+          # nixpkgs' cargo hook makes onig_sys link the system oniguruma.
+          # TODO: move into omnivoice-rs's package.nix
+          buildInputs = old.buildInputs ++ [ pkgs.oniguruma ];
         });
     host = "127.0.0.1";
     port = 11435;

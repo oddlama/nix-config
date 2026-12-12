@@ -10,9 +10,10 @@
   pnpmConfigHook,
   pnpm_11,
   nodejs_24,
-  cmake,
   pkg-config,
-  perl,
+  aws-lc,
+  sqlite,
+  zstd,
   testers,
 }:
 
@@ -89,11 +90,19 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoHash = "sha256-dVM5L056m2Y0T4rj0KmU+nFPVb/xYs0QgzhLAMfY/60=";
 
-  nativeBuildInputs = [
-    cmake
-    pkg-config
-    perl
+  nativeBuildInputs = [ pkg-config ];
+  # nixpkgs' cargo hook makes these -sys crates link the system libraries
+  buildInputs = [
+    aws-lc
+    sqlite
+    zstd
   ];
+
+  # Except jemalloc: the vendored build compiles in the background_threads
+  # feature's malloc_conf, which a prebuilt library would silently drop.
+  postConfigure = ''
+    unset JEMALLOC_OVERRIDE
+  '';
 
   env = {
     ANTIRION_BUILD_COMMIT = rev;

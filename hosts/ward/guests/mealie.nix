@@ -68,10 +68,10 @@ in
       OIDC_CONFIGURATION_URL = "https://${globals.services.kanidm.domain}/oauth2/openid/${OIDC_CLIENT_ID}/.well-known/openid-configuration";
       OIDC_USER_GROUP = "mealie.access@${globals.services.kanidm.domain}";
       OIDC_ADMIN_GROUP = "mealie.admins@${globals.services.kanidm.domain}";
+
+      # Trust forwarded headers from the web proxy only (uvicorn's forwarded_allow_ips)
+      HOST_IP = globals.wireguard.proxy-home.hosts.ward-web-proxy.ipv4;
     };
-    extraOptions = [
-      "--forwarded-allow-ips=${globals.wireguard.proxy-home.hosts.ward-web-proxy.ipv4}"
-    ];
     credentialsFile = config.age.secrets.oauth2-client-secret.path;
   };
 
@@ -89,7 +89,7 @@ in
         monitoring = {
           enable = true;
           expectedStatus = 200;
-          expectedBodyRegex = ''<title>Mealie'';
+          expectedBodyRegex = "<title>Mealie";
         };
       };
       virtualHosts.${mealieDomain} = {

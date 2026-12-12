@@ -11,6 +11,6 @@
   };
   hardware.nvidia-container-toolkit.enable = true;
   # Docker's default for image names without a registry ("ubuntu:24.04")
-  virtualisation.containers.registries.search = [ "docker.io" ];
+  virtualisation.containers.registries.settings.unqualified-search-registries = [ "docker.io" ];
   environment.systemPackages = [ pkgs.docker-compose ];
 }

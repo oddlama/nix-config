@@ -366,15 +366,14 @@ in
             };
           in
           lib.mergeAttrsList (
-            lib.mapAttrsToList (
-              workspace: key: with config.lib.niri.actions; {
-                "Mod+${key}".action = focus-workspace workspace;
-                "Mod+Shift+${key}".action.move-window-to-workspace = [
-                  { focus = false; }
-                  workspace
-                ];
-              }
-            ) mappings
+            lib.mapAttrsToList (workspace: key: {
+              # The attribute form: niri-flake's action helpers lack focus-workspace
+              "Mod+${key}".action.focus-workspace = workspace;
+              "Mod+Shift+${key}".action.move-window-to-workspace = [
+                { focus = false; }
+                workspace
+              ];
+            }) mappings
           );
       })
 
@@ -455,15 +454,14 @@ in
             };
           in
           lib.mergeAttrsList (
-            lib.mapAttrsToList (
-              workspace: key: with config.lib.niri.actions; {
-                "Mod+${key}".action = focus-workspace workspace;
-                "Mod+Shift+${key}".action.move-window-to-workspace = [
-                  { focus = false; }
-                  workspace
-                ];
-              }
-            ) mappings
+            lib.mapAttrsToList (workspace: key: {
+              # The attribute form: niri-flake's action helpers lack focus-workspace
+              "Mod+${key}".action.focus-workspace = workspace;
+              "Mod+Shift+${key}".action.move-window-to-workspace = [
+                { focus = false; }
+                workspace
+              ];
+            }) mappings
           );
       })
     ];

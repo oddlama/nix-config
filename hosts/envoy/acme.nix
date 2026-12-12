@@ -23,7 +23,6 @@ in
         CF_ZONE_API_TOKEN_FILE = config.age.secrets.acme-cloudflare-zone-token.path;
       };
       dnsProvider = "cloudflare";
-      dnsPropagationCheck = true;
       reloadServices = [
         "nginx"
         "stalwart-mail"

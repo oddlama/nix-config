@@ -76,6 +76,8 @@ in
       (pkgs.home-assistant.python3Packages.callPackage ./hass-components/hass-local-openai-stt.nix { })
       dwd
       moonraker
+      # card-mod's successor: card_mod styles keep working
+      uix
       waste_collection_schedule
     ];
 
@@ -85,7 +87,6 @@ in
       apexcharts-card
       bubble-card
       button-card
-      card-mod
       clock-weather-card
       hourly-weather
       lg-webos-remote-control

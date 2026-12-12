@@ -62,5 +62,6 @@
       wpa_supplicant = uidGid 947;
       nm-iodine.uid = 946;
       unifi-endpoint.gid = 945;
+      colord = uidGid 944;
     };
 }

@@ -66,9 +66,10 @@ in
   # _acme-challenge.<domain> resolve as its CNAME (to the domain itself). lego
   # would follow it and put the challenge's TXT record on the domain, where it
   # never checks out. Not following it, lego writes _acme-challenge.<domain>, and
-  # an explicit record takes precedence over the wildcard. Propagation is checked
-  # through Cloudflare's resolver (the DNS provider everywhere here), not the
-  # local one, which caches the answer from before.
+  # an explicit record takes precedence over the wildcard. lego's own lookups go
+  # to Cloudflare's resolver (the DNS provider everywhere here), not the local
+  # one, which caches the answer from before. Propagation is checked at the
+  # authoritative nameservers only (nixpkgs' default).
   config.security.acme.defaults = mkIf (config.security.acme.wildcardDomains != [ ]) {
     environmentFile = pkgs.writeText "lego-environment" ''
       LEGO_DISABLE_CNAME_SUPPORT=true

@@ -8,6 +8,7 @@
 }:
 let
   desktopOnly = [ ./graphical ];
+  nixAccessTokens = ./secrets/nix-access-tokens.age;
 in
 lib.optionalAttrs (!minimal) {
   users.groups.malte.gid = config.users.users.malte.uid;
@@ -45,6 +46,19 @@ lib.optionalAttrs (!minimal) {
   };
 
   repo.secretFiles.user-malte = ./secrets/user.nix.age;
+
+  # A GitHub token for nix's fetches (api.github.com allows 60 requests an hour
+  # without one), as a line `access-tokens = github.com=<token>` in this secret
+  # (`agenix edit`). nix.conf includes it once the file exists; malte's nix and
+  # the daemon can read it.
+  age.secrets.nix-access-tokens = lib.mkIf (builtins.pathExists nixAccessTokens) {
+    rekeyFile = nixAccessTokens;
+    mode = "440";
+    group = "malte";
+  };
+  nix.extraOptions = lib.mkIf (builtins.pathExists nixAccessTokens) ''
+    !include ${config.age.secrets.nix-access-tokens.path}
+  '';
 
   home-manager.users.malte = {
     imports = lib.filter (module: config.graphical.enable || !lib.elem module desktopOnly) [

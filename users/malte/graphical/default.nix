@@ -49,6 +49,7 @@
       pkgs.gpu-screen-recorder-gtk
       pkgs.spotify
       pkgs.claude-code
+      pkgs.baalda-desktop
 
       pkgs.nrfconnect
       pkgs.nrfutil
@@ -94,6 +95,9 @@
       ".config/herdr-app"
       ".config/herdr-core"
       ".config/obsidian"
+      ".config/com.baalda.context"
+      ".local/share/com.baalda.context"
+      "Documents/Baalda Vaults" # where the app puts vaults by default
       ".config/spotify"
       ".config/nrfconnect"
       ".local/share/MuseScore"

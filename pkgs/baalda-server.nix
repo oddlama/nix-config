@@ -6,12 +6,13 @@
   pnpmConfigHook,
   pnpm_10,
   nodejs_22,
+  nodejs-slim_22,
   makeWrapper,
   nix-update-script,
 }:
 let
   nodejs = nodejs_22;
-  pnpm = pnpm_10.override { inherit nodejs; };
+  pnpm = pnpm_10.override { nodejs-slim = nodejs-slim_22; };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "baalda-server";

@@ -5,6 +5,7 @@
   pnpmConfigHook,
   pnpm_10,
   nodejs_22,
+  nodejs-slim_22,
   cargo-tauri,
   cacert,
   pkg-config,
@@ -17,7 +18,7 @@
 }:
 let
   nodejs = nodejs_22;
-  pnpm = pnpm_10.override { inherit nodejs; };
+  pnpm = pnpm_10.override { nodejs-slim = nodejs-slim_22; };
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "baalda-desktop";

@@ -10,6 +10,7 @@ inputs: [
         prisma-engines = final.prisma-engines_6_8;
       };
       antirion = prev.callPackage ./antirion.nix { };
+      baalda-server = prev.callPackage ./baalda-server.nix { };
       prisma-engines_6_8 = pkgs2511.callPackage ./prisma-engines.nix { };
       deploy = prev.callPackage ./deploy.nix { };
       git-fuzzy = prev.callPackage ./git-fuzzy { };

@@ -1,0 +1,32 @@
+--- a/app/apps/server/src/config.ts
++++ b/app/apps/server/src/config.ts
+@@ -87,6 +87,8 @@
+   betterAuthUrl: required("BETTER_AUTH_URL", "http://localhost:3010"),
+   port: int("PORT", 3010),
+   hocuspocusPort: int("HOCUSPOCUS_PORT", 3011),
++  /** Address both listeners bind to. Unset: every interface. */
++  host: process.env.HOST || undefined,
+   syncTokenTtlSeconds: int("SYNC_TOKEN_TTL_SECONDS", 600),
+   compactionThreshold: int("COMPACTION_THRESHOLD", 50),
+   /** Days a soft-deleted note stays in Trash before purge (`src/trash/retention.ts`). */
+--- a/app/apps/server/src/index.ts
++++ b/app/apps/server/src/index.ts
+@@ -420,7 +420,7 @@
+     docWriter,
+   });
+ 
+-  const httpServer = serve({ fetch: app.fetch, port: config.port }, (info) => {
++  const httpServer = serve({ fetch: app.fetch, port: config.port, hostname: config.host }, (info) => {
+     console.log(`HTTP API listening on http://localhost:${info.port}`);
+     console.log(`Hocuspocus sync listening on ws://localhost:${config.hocuspocusPort}`);
+     console.log(`Hocuspocus sync also reachable at ws://localhost:${info.port}/sync`);
+--- a/app/apps/server/src/sync/hocuspocus.ts
++++ b/app/apps/server/src/sync/hocuspocus.ts
+@@ -195,6 +195,7 @@
+   return new Server<SyncContext>({
+     name: "context-sync",
+     port,
++    ...(config.host ? { address: config.host } : {}),
+     quiet: true,
+     // The dedicated port's sockets get the same message cap as /sync.
+     websocketOptions: { maxPayload: syncWsMaxPayload() },

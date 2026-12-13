@@ -59,7 +59,7 @@ I've included the major components in the lists below.
 🏠 Home Automation | Home Assistant | [Link](./hosts/sausebiene/home-assistant.nix) | Automation with Home Assistant and many related services
 📧 Mailserver | Stalwart | [Link](./hosts/envoy/stalwart-mail.nix) | Modern mail server setup with custom self-service alias management including Bitwarden integration
 🧱 Minecraft | PaperMC | [Link](./hosts/sire/guests/minecraft.nix) | Minecraft game server. Autostart on connect, systemd service with background console, automatic backups
-🐒 Local LLM | llama-cpp & open-webui | [Link](./hosts/sire/ai.nix) | Local LLM on the host GPUs, [open-webui](./hosts/sire/guests/ai.nix) for AI Chat
+🐒 Local LLM | llama-cpp | [Link](./hosts/sire/ai.nix) | Local LLM on the host GPUs
 📊 Dashboard | Grafana | [Link](./hosts/sire/guests/grafana.nix) | Logs and metrics dashboard and alerting
 📚 TSDB | Influxdb2 | [Link](./hosts/sire/guests/influxdb.nix) | Time series database for storing host metrics
 ⏱️  Metrics | Telegraf | [Link](./modules/telegraf.nix) | Per-host collection of metrics

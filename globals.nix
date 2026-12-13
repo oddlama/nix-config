@@ -53,7 +53,6 @@ in
           obenix.id = 60;
           sentinel.id = 29;
           sire-affine.id = 93;
-          sire-ai.id = 171;
           sire-baalda.id = 116;
           sire-grafana.id = 221;
           sire-immich.id = 225;

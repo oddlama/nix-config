@@ -154,7 +154,6 @@
       // mkMicrovm "immich" {
         enableStorageDataset = true;
       }
-      // mkMicrovm "ai" { }
       // mkMicrovm "minecraft" { }
       // mkMicrovm "part-db" { }
     );

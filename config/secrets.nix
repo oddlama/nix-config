@@ -13,6 +13,7 @@ let
   hostPqKey = "/persist/etc/age/host.pq.key";
   hostPqPub = "/persist/etc/age/host.pq.pub";
   hostPqRecipient = config.node.secretsDir + "/host.pq.pub";
+  hostSshPub = config.node.secretsDir + "/host.pub";
 in
 {
   # Define local repo secrets
@@ -36,14 +37,21 @@ in
       pkgs.age
     ];
 
-    hostPubkey =
-      if lib.pathExists hostPqRecipient then hostPqRecipient else config.node.secretsDir + "/host.pub";
+    # A new node has neither until it first booted: agenix-rekey's dummy until
+    # then, so its first deploy works (without its secrets) and makes the key.
+    hostPubkey = lib.mkIf (lib.pathExists hostPqRecipient || lib.pathExists hostSshPub) (
+      if lib.pathExists hostPqRecipient then hostPqRecipient else hostSshPub
+    );
     storageMode = "local";
     generatedSecretsDir = inputs.self.outPath + "/secrets/generated/${config.node.name}";
     localStorageDir = inputs.self.outPath + "/secrets/rekeyed/${config.node.name}";
   };
 
   age.identityPaths = [ hostPqKey ];
+  warnings = lib.optional (!(lib.pathExists hostPqRecipient || lib.pathExists hostSshPub)) ''
+    ${config.node.name} has no host.pq.pub or host.pub yet, so its secrets are encrypted to
+    a dummy key. Deploy it once, then `nix run .#collect-host-recipients`, rekey and deploy again.
+  '';
 
   # Like agenix-rekey's ssh-ed25519, for the initrd's post-quantum host key (ssh.nix)
   age.generators.ssh-mldsa44-ed25519 =

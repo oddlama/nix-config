@@ -38,7 +38,8 @@ in
     ];
 
     # A new node has neither until it first booted: agenix-rekey's dummy until
-    # then, so its first deploy works (without its secrets) and makes the key.
+    # then (it warns), so its first deploy works without its secrets and makes
+    # the key. Then `nix run .#collect-host-recipients`, rekey, deploy again.
     hostPubkey = lib.mkIf (lib.pathExists hostPqRecipient || lib.pathExists hostSshPub) (
       if lib.pathExists hostPqRecipient then hostPqRecipient else hostSshPub
     );
@@ -48,10 +49,6 @@ in
   };
 
   age.identityPaths = [ hostPqKey ];
-  warnings = lib.optional (!(lib.pathExists hostPqRecipient || lib.pathExists hostSshPub)) ''
-    ${config.node.name} has no host.pq.pub or host.pub yet, so its secrets are encrypted to
-    a dummy key. Deploy it once, then `nix run .#collect-host-recipients`, rekey and deploy again.
-  '';
 
   # Like agenix-rekey's ssh-ed25519, for the initrd's post-quantum host key (ssh.nix)
   age.generators.ssh-mldsa44-ed25519 =

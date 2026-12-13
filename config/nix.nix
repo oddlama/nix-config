@@ -4,6 +4,17 @@
   ...
 }:
 {
+  # iets in front of Nix: `nix`, `nix-build`, `nix-shell`, `nix-instantiate`
+  # and `nix-eval-jobs` are iets, which runs the real Nix (the daemon and the
+  # store tools stay Nix) for anything it doesn't handle. That includes
+  # evaluating this repository's hosts, which needs builtins.exec.
+  imports = [ inputs.iets.nixosModules.default ];
+  iets = {
+    classic.enable = true;
+    # nixpkgs' release builds, from the binary cache
+    package = pkgs.iets;
+  };
+
   environment.etc."nixos/configuration.nix".source = pkgs.writeText "configuration.nix" ''
     assert builtins.trace "This is a dummy config, please deploy via the flake!" false;
     { }

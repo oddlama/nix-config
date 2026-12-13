@@ -11,6 +11,7 @@ let
   # FIXME: new entry here? make new adguardhome entry too.
   homeDomains = [
     globals.services.affine.domain
+    globals.services.baalda.domain
     globals.services.grafana.domain
     globals.services.mealie.domain
     globals.services.immich.domain

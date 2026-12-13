@@ -111,6 +111,7 @@ in
           [
             # FIXME: dont hardcode, filter global service domains by internal state
             globals.services.affine.domain
+            globals.services.baalda.domain
             globals.services.grafana.domain
             globals.services.mealie.domain
             globals.services.immich.domain

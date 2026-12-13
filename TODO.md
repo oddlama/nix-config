@@ -40,3 +40,15 @@ Every node has an `ssh-mldsa44-ed25519` host key next to its ed25519 one
 - [ ] Retire the `github3` ssh alias and its plain `~/.ssh/id_ed25519`
       (`users/malte/ssh.nix`, persisted in `hosts/nom/default.nix`) once skagent keeps
       keys in the TPM.
+
+## Baalda (sire-baalda)
+
+- [ ] After its first boot: `nix run .#collect-host-recipients -- sire`, commit
+      `hosts/sire/secrets/baalda/host.pq.pub`, `skagent batch -- agenix rekey`, deploy
+      sire again. Until then its secrets are encrypted to a dummy key.
+- [ ] Backups: a storage box subuser for it (Hetzner, then `hetzner.storageboxes.dusk.users`
+      in `secrets/global.nix.age`), then `backups.storageBoxes.dusk` with
+      `withPostgres = true` in `hosts/sire/guests/baalda.nix`. The desktops keep their
+      own copies, but only Postgres has everyone's.
+- [ ] Outbound email (password reset, invitations, new sign-in notices): an account
+      on stalwart, `EMAIL_FROM` and `secretFiles.SMTP_URL`.

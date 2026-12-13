@@ -140,6 +140,7 @@
     lib.mkIf (!minimal) (
       { }
       // mkMicrovm "affine" { }
+      // mkMicrovm "baalda" { }
       // mkMicrovm "samba" {
         enableStorageDataset = true;
         enableBunkerDataset = true;

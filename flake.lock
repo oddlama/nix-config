@@ -1584,11 +1584,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797200523,
-        "narHash": "sha256-xiAECPuSqvNedCSsOGGssbdIfOq57485bu1cVbb9zIo=",
+        "lastModified": 1797203909,
+        "narHash": "sha256-NhQFk9T8UM6MsCMN8bDcag8lsSsc5lDhvIiJ2PW2Oac=",
         "owner": "oddlama",
         "repo": "nemotron-asr-rs",
-        "rev": "07b654507ab6bae219266eeb47e30062b6d9e267",
+        "rev": "2415110364af101d2ed4aec8fad4fb23309bfd04",
         "type": "github"
       },
       "original": {

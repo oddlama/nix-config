@@ -16,7 +16,9 @@ routes the admin console, and only for the home VLAN (see below).
 | OXR layout | `127.0.0.1:11436` | Local OXR component only |
 | OXR recognition | `127.0.0.1:11437` | Local OXR component only |
 | OXR API | `127.0.0.1:11438` | Through Antirion |
+| Nemotron ASR HTTP | `127.0.0.1:11439` | Through Antirion (transcriptions, Realtime) |
 | OmniVoice Wyoming | sire's `proxy-home` IPv4, port `10200` | Home Assistant (`sausebiene`) only |
+| Nemotron ASR Wyoming | sire's `proxy-home` IPv4, port `10300` | Home Assistant (`sausebiene`) only |
 
 The HTTP backends have no upstream authentication; Antirion providers use
 `auth.method = "none"`. Do not make their listeners remotely reachable.
@@ -169,7 +171,8 @@ nix-build --impure --no-out-link --max-jobs 2 --cores 4 --expr '
 The two-node gateway VM uses the actual sire settings and shared nginx routes,
 with disposable credentials and loopback mock backends. It checks authentication,
 provider permissions, request limits, chat/SSE usage attribution, binary speech,
-OXR multipart/polling/artifacts, private ports, and absence of upstream tokens.
+transcriptions, Realtime WebSocket sessions through nginx, OXR
+multipart/polling/artifacts, private ports, and absence of upstream tokens.
 It also signs in to the console through nginx from an allowed address and
 checks that other addresses, other admin-plane paths and foreign origins are
 refused.

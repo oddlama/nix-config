@@ -48,6 +48,12 @@ in
           omnivoice = (localProvider config.services.omnivoice.port "/v1") // {
             capabilities.operations = [ "speech" ];
           };
+          nemotron = (localProvider config.services.nemotron-asr.port "/v1") // {
+            capabilities.operations = [
+              "transcribe"
+              "realtime"
+            ];
+          };
           # Passthrough already carries /v1 in the forwarded path.
           oxr = localProvider config.services.somark-oxr.port "";
         };
@@ -60,10 +66,15 @@ in
             provider = "omnivoice";
             model = config.services.omnivoice.servedModelId;
           };
+          nemotron = {
+            provider = "nemotron";
+            model = config.services.nemotron-asr.modelId;
+          };
         };
         models = {
           ${config.services.llama-cpp.settings.alias}.target = "qwen";
           ${config.services.omnivoice.servedModelId}.target = "omnivoice";
+          ${config.services.nemotron-asr.modelId}.target = "nemotron";
         };
         api.passthrough.oxr = {
           path_prefix = "/oxr";
@@ -105,11 +116,13 @@ in
           models = [
             config.services.llama-cpp.settings.alias
             config.services.omnivoice.servedModelId
+            config.services.nemotron-asr.modelId
           ];
           # Passthrough uses provider permissions, not model permissions.
           providers = [
             "llamacpp"
             "omnivoice"
+            "nemotron"
             "oxr"
           ];
           policies.limits = {

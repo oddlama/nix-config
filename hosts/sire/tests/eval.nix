@@ -45,6 +45,8 @@ let
     && routes."/v1/".proxyPass == "http://antirion"
     && routes."/oxr/".proxyPass == "http://antirion"
     && routes."/v1/artifacts/".proxyPass == "http://antirion/oxr/v1/artifacts/"
+    && routes."= /v1/realtime".proxyPass == "http://antirion"
+    && routes."= /v1/realtime".proxyWebsockets
     && routes."/".return == "404"
     && (
       if admin then
@@ -80,11 +82,13 @@ let
       && c.services.omnivoice.port == 11435
       && c.services.somark-oxr.layoutPort == 11436
       && c.services.somark-oxr.recognitionPort == 11437
-      && c.services.somark-oxr.port == 11438;
+      && c.services.somark-oxr.port == 11438
+      && c.services.nemotron-asr.port == 11439;
     backendLoopback =
       c.services.llama-cpp.settings.host == "127.0.0.1"
       && c.services.omnivoice.host == "127.0.0.1"
-      && c.services.somark-oxr.listenAddress == "127.0.0.1";
+      && c.services.somark-oxr.listenAddress == "127.0.0.1"
+      && c.services.nemotron-asr.address == "127.0.0.1";
     noUpstreamAuth =
       lib.all (p: p.auth.method == "none") (builtins.attrValues settings.providers)
       && !(c.age.secrets ? llama-cpp-api-keys)
@@ -96,14 +100,25 @@ let
     upstreamPaths =
       settings.providers.llamacpp.base_url == "http://127.0.0.1:11434/v1"
       && settings.providers.omnivoice.base_url == "http://127.0.0.1:11435/v1"
-      && settings.providers.oxr.base_url == "http://127.0.0.1:11438";
+      && settings.providers.oxr.base_url == "http://127.0.0.1:11438"
+      && settings.providers.nemotron.base_url == "http://127.0.0.1:11439/v1"
+      &&
+        settings.providers.nemotron.capabilities.operations == [
+          "transcribe"
+          "realtime"
+        ];
     wyoming =
       c.services.omnivoice.wyoming.enable
       && c.services.omnivoice.wyoming.port == 10200
       && c.services.omnivoice.wyoming.host == flake.globals.wireguard.proxy-home.hosts.sire.ipv4
+      && c.services.nemotron-asr.wyoming.enable
+      && c.services.nemotron-asr.wyoming.port == 10300
+      && c.services.nemotron-asr.wyoming.address == flake.globals.wireguard.proxy-home.hosts.sire.ipv4
       &&
-        c.networking.nftables.firewall.rules.wg-proxy-home-node-sausebiene-to-local.allowedTCPPorts
-        == [ 10200 ];
+        c.networking.nftables.firewall.rules.wg-proxy-home-node-sausebiene-to-local.allowedTCPPorts == [
+          10200
+          10300
+        ];
     persistence = lib.any (
       d: d.directory == "/var/lib/private/antirion" && d.mode == "0700"
     ) c.environment.persistence."/persist".directories;

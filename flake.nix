@@ -91,6 +91,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nemotron-asr-rs = {
+      url = "github:oddlama/nemotron-asr-rs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     omnivoice-rs = {
       url = "github:oddlama/omnivoice-rs";
       inputs.nixpkgs.follows = "nixpkgs";

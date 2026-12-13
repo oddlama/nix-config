@@ -1,6 +1,9 @@
 """Loopback-only protocol fixtures, deliberately not inference backends."""
+import base64
+import hashlib
 import io
 import json
+import struct
 import threading
 import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -30,9 +33,60 @@ class Backend(BaseHTTPRequestHandler):
 
     def do_GET(self):
         self.record()
+        if self.server.server_port == 11439:
+            self.realtime()
+            return
         assert self.server.server_port == 11438
         assert self.path.startswith("/v1/artifacts/")
         self.reply(b"test-image", "image/png")
+
+    def frame(self, message):
+        """Sends a text frame (unmasked, as a server does)."""
+        payload = json.dumps(message).encode()
+        header = bytes([0x81, len(payload)]) if len(payload) < 126 else (
+            bytes([0x81, 126]) + struct.pack("!H", len(payload)))
+        self.wfile.write(header + payload)
+        self.wfile.flush()
+
+    def receive(self):
+        """Reads a client frame (masked); its opcode and payload."""
+        first, second = self.rfile.read(2)
+        length = second & 0x7F
+        if length == 126:
+            length = struct.unpack("!H", self.rfile.read(2))[0]
+        elif length == 127:
+            length = struct.unpack("!Q", self.rfile.read(8))[0]
+        mask = self.rfile.read(4)
+        payload = bytes(b ^ mask[i % 4] for i, b in enumerate(self.rfile.read(length)))
+        return first & 0x0F, payload
+
+    def realtime(self):
+        """A Realtime transcription session: session.created, then session.updated echoing
+        the client's session, until the client closes."""
+        assert self.path == "/v1/realtime?model=nemotron-labs-unified-asr-0.6b", self.path
+        assert self.headers["Upgrade"].lower() == "websocket"
+        accept = base64.b64encode(hashlib.sha1(
+            (self.headers["Sec-WebSocket-Key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()
+        ).digest()).decode()
+        self.send_response(101)
+        self.send_header("Upgrade", "websocket")
+        self.send_header("Connection", "Upgrade")
+        self.send_header("Sec-WebSocket-Accept", accept)
+        if "realtime" in (self.headers.get("Sec-WebSocket-Protocol") or ""):
+            self.send_header("Sec-WebSocket-Protocol", "realtime")
+        self.end_headers()
+        self.frame({"type": "session.created", "session": {"type": "transcription"}})
+        while True:
+            opcode, payload = self.receive()
+            if opcode == 0x8:
+                self.wfile.write(bytes([0x88, 0]))
+                self.wfile.flush()
+                break
+            if opcode == 0x1:
+                event = json.loads(payload)
+                assert event["type"] == "session.update", event
+                self.frame({"type": "session.updated", "session": event["session"]})
+        self.close_connection = True
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
@@ -77,6 +131,11 @@ class Backend(BaseHTTPRequestHandler):
                 output.setframerate(24000)
                 output.writeframes(b"\x00\x00" * 240)
             self.reply(audio.getvalue(), "audio/wav")
+        elif port == 11439:
+            assert self.path == "/v1/audio/transcriptions", self.path
+            assert self.headers["Content-Type"].startswith("multipart/form-data")
+            assert b"fixture-audio" in body and b"nemotron-labs-unified-asr-0.6b" in body
+            self.reply({"text": "Hallo"})
         else:
             assert port == 11438
             if self.path == "/v1/parse/async_check":
@@ -89,7 +148,7 @@ class Backend(BaseHTTPRequestHandler):
                 self.reply({"data": {"task_id": "test-task", "image": "/v1/artifacts/job/image.png"}})
 
 
-for port in [11434, 11435, 11438]:
+for port in [11434, 11435, 11438, 11439]:
     server = ThreadingHTTPServer(("127.0.0.1", port), Backend)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 threading.Event().wait()

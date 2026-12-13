@@ -84,6 +84,11 @@ For the other backends:
 - OmniVoice: the same with `capabilities.operations = [ "speech" ];` and
   `/v1/audio/speech`. Clients must supply `voice`; JSON/base64 reference audio
   works with this route, unlike multipart reference-audio uploads.
+- nemotron-asr: `capabilities.operations = [ "transcribe" "realtime" ];` for
+  `/v1/audio/transcriptions` and the Realtime API. Realtime clients connect to
+  `/v1/realtime?model=<id>` (a WebSocket; the nginx frontends route it with
+  `proxyWebsockets`), and a session holds one of the key's concurrency slots
+  until it closes.
 - OXR: an explicit `settings.api.passthrough.oxr` with `path_prefix = "/oxr"`,
   `provider = "oxr"` and `methods = [ "POST" ];`, pointing to an appropriately
   configured provider. `/oxr/v1/parse/sync` maps to upstream `/v1/parse/sync`.

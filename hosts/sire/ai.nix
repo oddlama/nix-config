@@ -16,6 +16,8 @@ in
     ./somark-oxr.nix
     # Provides services.omnivoice and pkgs.omnivoice{,-cuda}
     inputs.omnivoice-rs.nixosModules.default
+    # Provides services.nemotron-asr and pkgs.nemotron-asr{,-cuda,-model}
+    inputs.nemotron-asr-rs.nixosModules.default
   ];
 
   hardware.nvidia.nvidiaPersistenced = true;
@@ -38,7 +40,10 @@ in
 
   # Wyoming is deliberately separate from the HTTP gateway and its accounting.
   globals.wireguard.proxy-home.hosts.${config.node.name}.firewallRuleForNode.sausebiene.allowedTCPPorts =
-    [ config.services.omnivoice.wyoming.port ];
+    [
+      config.services.omnivoice.wyoming.port
+      config.services.nemotron-asr.wyoming.port
+    ];
 
   environment.systemPackages = [ pkgs.llama-cpp ];
   services.llama-cpp = {
@@ -143,6 +148,26 @@ in
       openFirewall = false;
     };
     voicesConfigFile = "/var/lib/omnivoice/voices.toml";
+  };
+
+  # Speech recognition next to omnivoice on the 2080 Ti (the package's default
+  # cudaCapability, 7.5), through antirion and over Wyoming for Home Assistant.
+  services.nemotron-asr = {
+    enable = true;
+    package = pkgs.nemotron-asr-cuda;
+    # 11436-11438 are OXR's.
+    port = 11439;
+    cuda.visibleDevices = [ "1" ];
+    wyoming = {
+      enable = true;
+      address = globals.wireguard.proxy-home.hosts.${config.node.name}.ipv4;
+    };
+  };
+
+  systemd.services.nemotron-asr = {
+    wantedBy = lib.mkForce [ "nvidia-ready.target" ];
+    requires = [ "nvidia-ready.target" ];
+    after = [ "nvidia-ready.target" ];
   };
 
   systemd.services.omnivoice-server = {

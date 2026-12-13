@@ -127,7 +127,12 @@ pkgs.testers.runNixOSTest {
           };
         });
         networking.firewall.allowedTCPPorts = [ 80 ];
-        environment.systemPackages = [ pkgs.curl ];
+        # The Realtime client connects by name, which nginx routes on.
+        networking.hosts."127.0.0.1" = [ "ai.example.test" ];
+        environment.systemPackages = [
+          pkgs.curl
+          (pkgs.python3.withPackages (p: [ p.websockets ]))
+        ];
         virtualisation.memorySize = 512;
       };
   };
@@ -185,11 +190,12 @@ pkgs.testers.runNixOSTest {
         ])[0] == 403
         for path in ["/", "/health"]:
             assert request(path, key)[0] == 404, path
-        for port in [11434, 11435, 11436, 11437, 11438]:
+        for port in [11434, 11435, 11436, 11437, 11438, 11439]:
             proxy.fail(f"curl -fsS --connect-timeout 2 --max-time 2 http://gateway:{port}/")
         code, body = request("/v1/models", key)
         assert code == 200, body
-        assert {m["id"] for m in json.loads(body)["data"]} == {"orcarouter-qwen38-27b", "omnivoice-tts"}
+        assert {m["id"] for m in json.loads(body)["data"]} == {
+            "orcarouter-qwen38-27b", "omnivoice-tts", "nemotron-labs-unified-asr-0.6b"}
 
     with subtest("admin console and API only from the allowed network"):
         bootstrap = {"token": "${bootstrap}"}
@@ -244,6 +250,18 @@ pkgs.testers.runNixOSTest {
         assert request("/v1/audio/speech", keys["chatonly"], speech)[0] == 403
         assert request("/oxr/v1/artifacts/job/image.png", keys["chatonly"])[0] == 403
 
+    with subtest("Nemotron transcriptions and Realtime sessions through nginx"):
+        proxy.succeed("printf fixture-audio > /tmp/audio.wav")
+        code, body = request("/v1/audio/transcriptions", key, args=[
+            "-F", "model=nemotron-labs-unified-asr-0.6b", "-F", "file=@/tmp/audio.wav"])
+        assert code == 200 and json.loads(body)["text"] == "Hallo", (code, body)
+        realtime = "python3 ${./realtime-client.py} nemotron-labs-unified-asr-0.6b "
+        session = json.loads(proxy.succeed(realtime + shlex.quote(key)))
+        assert session["status"] == 101, session
+        assert session["events"] == ["session.created", "session.updated"], session
+        assert session["session"]["audio"]["input"]["transcription"]["language"] == "de", session
+        assert json.loads(proxy.succeed(realtime + shlex.quote(keys["chatonly"])))["status"] == 403
+
     with subtest("OXR multipart, async polling, and authenticated artifact URLs"):
         proxy.succeed("printf fixture-document > /tmp/document.pdf")
         form = ["-F", "api_key=unused", "-F", "file=@/tmp/document.pdf"]
@@ -287,7 +305,7 @@ pkgs.testers.runNixOSTest {
                     "WHERE route=\'passthrough:oxr\' AND status_code=200")
         assert len(oxr) == 7 and all(r["user_name"] == "operator" for r in oxr), oxr
         seen = [json.loads(line) for line in gateway.succeed("cat /run/mock-ai/requests.jsonl").splitlines()]
-        assert {r["port"] for r in seen} == {11434, 11435, 11438}
+        assert {r["port"] for r in seen} == {11434, 11435, 11438, 11439}
         assert all(r["authorization"] is None for r in seen)
         assert any(r["path"].endswith("?download=1") for r in seen)
   '';

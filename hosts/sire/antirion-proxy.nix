@@ -53,6 +53,15 @@ in
       "/v1/" = {
         proxyPass = "http://antirion";
       };
+      # Realtime sessions are WebSockets and may stay quiet while nobody speaks.
+      "= /v1/realtime" = {
+        proxyPass = "http://antirion";
+        proxyWebsockets = true;
+        extraConfig = ''
+          proxy_read_timeout 3600s;
+          proxy_send_timeout 3600s;
+        '';
+      };
       "/oxr/" = {
         proxyPass = "http://antirion";
       };

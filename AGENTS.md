@@ -35,6 +35,6 @@ See `README.md` for the host list and service overview and `STRUCTURE.md` for a 
 
 ## Workflow
 
-- Devshell commands: `build <host>...` (nom build of the toplevel), `deploy <host,...> [switch|boot|test|dry-activate]`, `agenix`, `treefmt`.
+- Devshell commands: `build <host>...` (nom build of the toplevel), `deploy [-J jump] <host[=address],...> [switch|boot|test|dry-activate] [address]`, `agenix`, `treefmt`. `deploy` pins each host's SSH key to `hosts/<host>/secrets/host.pub` and shares one SSH connection per host.
 - Formatting and linting: `treefmt` (nixfmt, deadnix, statix, and rustfmt) also runs as a pre-commit hook. Use `# deadnix: skip` to keep intentionally unused bindings.
 - Commit messages are conventional commits, optionally scoped by host: `feat(sausebiene): …`, `fix: …`, `chore: update`.

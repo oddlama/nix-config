@@ -10,7 +10,7 @@ let
 
   # Both proxies: /sync and /vault-sync are WebSockets that keep their
   # connection busy (30 s heartbeats), so nginx's default timeouts are fine.
-  # Attachments are stored up to 25 MB, batches up to 16 MB.
+  # Uploads up to the attachment limit below.
   vhost = extraConfig: {
     forceSSL = true;
     useACMEWildcardHost = true;
@@ -19,7 +19,7 @@ let
       proxyWebsockets = true;
     };
     extraConfig = ''
-      client_max_body_size 32M;
+      client_max_body_size 128M;
     ''
     + extraConfig;
   };
@@ -37,7 +37,7 @@ let
   };
 in
 {
-  microvm.mem = 1024 * 2;
+  microvm.mem = 1024 * 4;
   microvm.vcpu = 4;
 
   globals.wireguard.proxy-sentinel.hosts.${config.node.name}.firewallRuleForNode.sentinel.allowedTCPPorts =
@@ -66,6 +66,14 @@ in
     secretFiles = {
       JWT_SECRET = config.age.secrets.baalda-jwt-secret.path;
       ACCOUNT_KEY_PEPPER = config.age.secrets.baalda-account-key-pepper.path;
+    };
+    settings = {
+      # Attachments up to 128 MiB instead of 25. The per-type caps still apply:
+      # images 25 MB, documents 50, PDFs 100.
+      MAX_BLOB_BYTES = 128 * 1024 * 1024;
+      # Postgres storage holds an upload about 3.7 times in the heap, and admits
+      # twice the limit at once: ~950 MB at the peak.
+      NODE_OPTIONS = "--max-old-space-size=1536";
     };
   };
 

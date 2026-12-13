@@ -1,29 +1,40 @@
 {
+  lib,
   fetchFromGitHub,
   rustPlatform,
   sqlite,
 }:
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "zsh-histdb-skim";
-  version = "0.8.6";
+  # Upstream's Cargo.toml still says 0.9.6 at this tag
+  version = "0.9.7";
 
-  buildInputs = [ sqlite ];
   src = fetchFromGitHub {
     owner = "m42e";
     repo = "zsh-histdb-skim";
-    rev = "v${version}";
-    hash = "sha256-lJ2kpIXPHE8qP0EBnLuyvatWMtepBobNAC09e7itGas=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-+wxL95YLlGWLmLFmWETwziRYCtGhtfBXKQQIJQ/oxUk=";
   };
 
-  cargoHash = "sha256-dqTYJkKnvjzkV124XZHzDV58rjLhNz+Nc3Jj5gSaJas=";
+  cargoHash = "sha256-ljB00oZtXA18ukey1nRocmchI72N/DPQrQCEr1Ks13A=";
 
-  patchPhase = ''
+  buildInputs = [ sqlite ];
+
+  # The vendored plugin calls the binary from PATH; the other one downloads it.
+  postPatch = ''
     substituteInPlace zsh-histdb-skim-vendored.zsh \
-      --replace zsh-histdb-skim "$out/bin/zsh-histdb-skim"
+      --replace-fail zsh-histdb-skim "$out/bin/zsh-histdb-skim"
   '';
 
   postInstall = ''
-    mkdir -p $out/share/zsh-histdb-skim
-    cp zsh-histdb-skim-vendored.zsh $out/share/zsh-histdb-skim/zsh-histdb-skim.plugin.zsh
+    install -Dm644 zsh-histdb-skim-vendored.zsh \
+      $out/share/zsh-histdb-skim/zsh-histdb-skim.plugin.zsh
   '';
-}
+
+  meta = {
+    description = "Skim-based history search for zsh-histdb";
+    homepage = "https://github.com/m42e/zsh-histdb-skim";
+    license = lib.licenses.mit;
+    mainProgram = "zsh-histdb-skim";
+  };
+})

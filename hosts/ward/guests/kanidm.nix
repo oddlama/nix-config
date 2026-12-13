@@ -34,7 +34,6 @@ in
   age.secrets.kanidm-idm-admin-password = mkRandomSecret;
 
   age.secrets.kanidm-oauth2-affine = mkRandomSecret;
-  age.secrets.kanidm-oauth2-linkwarden = mkRandomSecret;
   age.secrets.kanidm-oauth2-forgejo = mkRandomSecret;
   age.secrets.kanidm-oauth2-grafana = mkRandomSecret;
   age.secrets.kanidm-oauth2-immich = mkRandomSecret;
@@ -132,23 +131,6 @@ in
         ];
         # XXX: PKCE is currently not supported, see https://github.com/toeverything/AFFiNE/issues/13730
         allowInsecureClientDisablePkce = true;
-      };
-
-      # Linkwarden
-      groups."linkwarden.access" = { };
-      groups."linkwarden.admins" = { };
-      systems.oauth2.linkwarden = {
-        displayName = "Linkwarden";
-        originUrl = "https://${globals.services.linkwarden.domain}/api/v1/auth/callback/authentik";
-        originLanding = "https://${globals.services.linkwarden.domain}/";
-        basicSecretFile = config.age.secrets.kanidm-oauth2-linkwarden.path;
-        preferShortUsername = true;
-        enableLegacyCrypto = true; # XXX: ES256 not supported, yay legacy shit :(
-        scopeMaps."linkwarden.access" = [
-          "openid"
-          "email"
-          "profile"
-        ];
       };
 
       # Immich

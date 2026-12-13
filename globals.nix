@@ -29,7 +29,6 @@ in
         hosts = {
           sausebiene.id = 10;
           sire-affine.id = 93;
-          sire-linkwarden.id = 43;
           sire-grafana.id = 221;
           sire-immich.id = 225;
           sire-influxdb.id = 141;
@@ -53,7 +52,6 @@ in
           obenix.id = 60;
           sentinel.id = 29;
           sire-affine.id = 93;
-          sire-linkwarden.id = 43;
           sire-ai.id = 171;
           sire-grafana.id = 221;
           sire-immich.id = 225;

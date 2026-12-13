@@ -37,7 +37,6 @@
     "e1000e"
     "alx"
   ];
-  systemd.units."dev-tpmrm0.device".enable = false; # https://github.com/systemd/systemd/issues/33412
 
   hardware.nvidia-container-toolkit.enable = true;
   virtualisation.containers.enable = true;

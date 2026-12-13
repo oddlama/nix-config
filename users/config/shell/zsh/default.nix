@@ -5,7 +5,8 @@
   ...
 }:
 {
-  # Needed in path for zsh-histdb
+  # zsh-histdb's histdb-migrate (run by every new shell) and histdb-merge call
+  # sqlite3 from PATH. nixpkgs only patches sqlite-history.zsh.
   home.packages = [ pkgs.sqlite-interactive ];
 
   programs.zsh = {
@@ -48,12 +49,9 @@
       }
       {
         name = "zsh-histdb";
-        src = pkgs.fetchFromGitHub {
-          owner = "larkery";
-          repo = "zsh-histdb";
-          rev = "30797f0c50c31c8d8de32386970c5d480e5ab35d";
-          hash = "sha256-PQIFF8kz+baqmZWiSr+wc4EleZ/KD8Y+lxW2NT35/bg=";
-        };
+        src = "${pkgs.zsh-histdb}/share/zsh-histdb";
+        # nixpkgs doesn't install zsh-histdb.plugin.zsh, which only sources this
+        file = "sqlite-history.zsh";
       }
       {
         name = "zsh-histdb-skim";

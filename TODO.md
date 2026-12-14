@@ -12,8 +12,8 @@ in `<secretsDir>/host.pq.pub`.
 - [ ] Deploy every host, then collect the recipients:
       `nix run .#collect-host-recipients -- <host>...` (sire and ward bring their
       guests). Commit the `host.pq.pub` files, `skagent batch -- agenix rekey`, deploy
-      again. Done for nom, obenix and sentinel; left: envoy, kroma, sausebiene, sire,
-      ward and the guests. A host's first deploy with the new initrd key needs
+      again. Done for nom, obenix, sentinel, sausebiene, sire, ward and the guests;
+      left: envoy, kroma. A host's first deploy with the new initrd key needs
       `deploy <host> test` before `switch`.
 - [ ] Once every node is rekeyed to its post-quantum recipient: drop
       `/persist/etc/ssh/ssh_host_ed25519_key` from `age.identityPaths`
@@ -43,9 +43,6 @@ Every node has an `ssh-mldsa44-ed25519` host key next to its ed25519 one
 
 ## Baalda (sire-baalda)
 
-- [ ] After its first boot: `nix run .#collect-host-recipients -- sire`, commit
-      `hosts/sire/secrets/baalda/host.pq.pub`, `skagent batch -- agenix rekey`, deploy
-      sire again. Until then its secrets are encrypted to a dummy key.
 - [ ] Backups: a storage box subuser for it (Hetzner, then `hetzner.storageboxes.dusk.users`
       in `secrets/global.nix.age`), then `backups.storageBoxes.dusk` with
       `withPostgres = true` in `hosts/sire/guests/baalda.nix`. The desktops keep their

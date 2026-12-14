@@ -18,6 +18,11 @@
       enable = nixosConfig.graphical.enable;
       popup.appearance = "dark";
 
+      # age on a host reached with ssh -A decrypts with the YubiKey here: every
+      # file a touch (a batch never covers a remote host), the prompt names the
+      # host by its host key, but it can't say which file the host asks for.
+      age.forwarding = true;
+
       # By serial, as `ykman list --serials` shows it: the name, and the emoji
       # that is the YubiKey's picture in the popup
       securityKeys = {

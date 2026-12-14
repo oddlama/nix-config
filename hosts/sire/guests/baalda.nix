@@ -80,12 +80,36 @@ in
   nodes.sentinel.services.nginx = {
     upstreams.baalda = upstream globals.wireguard.proxy-sentinel.hosts.${config.node.name}.ipv4;
     # New accounts only from home: the apps sign in from anywhere, but nobody
-    # out there should be able to make an account on this server.
+    # out there should be able to make an account on this server. The app is a
+    # webview on another origin, so the refusal must pass CORS for the app to
+    # read it: the preflight goes to Baalda, which answers it, and the sign-up
+    # gets a 403 with CORS headers like Baalda's and a message the app shows.
     virtualHosts.${baaldaDomain} = lib.mkMerge [
       (vhost "")
       {
-        locations."/api/auth/sign-up/".extraConfig = ''
-          return 403;
+        locations."/api/auth/sign-up/" = {
+          proxyPass = "http://baalda";
+          extraConfig = ''
+            limit_except OPTIONS {
+              deny all;
+            }
+            error_page 403 = @sign-up-home-only;
+          '';
+        };
+        # Only the app's origins (Linux and macOS, Windows) get CORS headers.
+        locations."@sign-up-home-only".extraConfig = ''
+          set $baalda_app_origin "";
+          if ($http_origin = "tauri://localhost") {
+            set $baalda_app_origin $http_origin;
+          }
+          if ($http_origin = "http://tauri.localhost") {
+            set $baalda_app_origin $http_origin;
+          }
+          add_header Access-Control-Allow-Origin $baalda_app_origin always;
+          add_header Access-Control-Allow-Credentials true always;
+          add_header Vary Origin always;
+          default_type application/json;
+          return 403 '{"code":"SIGN_UP_HOME_ONLY","message":"Accounts can only be created from the home network."}';
         '';
       }
     ];

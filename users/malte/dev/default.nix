@@ -3,6 +3,7 @@
   imports = [
     ./direnv.nix
     ./gdb.nix
+    ./iets.nix
     ./manpager.nix
   ];
 

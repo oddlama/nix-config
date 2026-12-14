@@ -16,7 +16,8 @@
           )}"
       }
     ''
-    # What the iets NixOS module does for a system-wide direnv
+    # iets's `use flake`, as its NixOS module would set it up system-wide; the
+    # `iets` it runs comes from ./iets.nix
     + builtins.readFile "${inputs.iets}/nix/direnvrc";
   };
 

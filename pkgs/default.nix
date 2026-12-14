@@ -25,6 +25,18 @@ inputs: [
           wrapProgram $out/bin/nvim --add-flags "--clean"
         '';
       });
+      # unifi-endpoint 1.1's privileged helper runs wg-quick under pkexec, whose
+      # PATH has no coreutils, and wg-quick needs readlink, cat, rm, mv, stat and
+      # sort ("readlink: command not found"). A fallback, like the wrapper's
+      # iptables and openresolv. Drop once nixpkgs' wg-quick or unifi-endpoint
+      # module brings them.
+      wireguard-tools = prev.wireguard-tools.overrideAttrs (old: {
+        postFixup =
+          (old.postFixup or "")
+          + prev.lib.optionalString prev.stdenv.hostPlatform.isLinux ''
+            wrapProgram $out/bin/wg-quick --suffix PATH : ${prev.lib.makeBinPath [ prev.coreutils ]}
+          '';
+      });
       # pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
       #   (pythonFinal: pythonPrev: {
       #     xy = pythonPrev.xy.overrideAttrs { };

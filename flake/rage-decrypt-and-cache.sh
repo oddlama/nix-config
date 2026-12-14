@@ -8,14 +8,17 @@ if [[ "$1" == "--print-out-path" ]]; then
 	shift
 fi
 
+# The encrypted file, and the path it has in the repository, which names the
+# cached output (the file may be a copy of its own in the store)
 file="$1"
-shift
+name="$2"
+shift 2
 identities=("$@")
 
 # Strip .age suffix, and store path prefix or ./ if applicable
-basename="${file%".age"}"
-[[ "$file" == "/nix/store/"* ]] && basename="${basename#*"-"}"
-[[ "$file" == "./"* ]] && basename="${basename#"./"}"
+basename="${name%".age"}"
+[[ "$name" == "/nix/store/"* ]] && basename="${basename#*"-"}"
+[[ "$name" == "./"* ]] && basename="${basename#"./"}"
 
 # Calculate a unique content-based identifier (relocations of
 # the source file in the nix store should not affect caching)

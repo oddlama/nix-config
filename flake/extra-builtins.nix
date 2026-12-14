@@ -22,11 +22,18 @@ in
       "The file to decrypt must be given as a path to prevent impurity.";
     assert assertMsg (hasSuffix ".nix.age" nixFile)
       "The content of the decrypted file must be a nix expression and should therefore end in .nix.age";
+    # The script, the file and the identities go as copies in the store: the
+    # flake's own copy of the repository is only on disk once something needed
+    # it (not for a git tree with uncommitted changes), and exec doesn't copy
+    # the paths it is given. The path as the flake names it is the cache's key.
+    # The store is world-readable: identities must be like skagent's, a handle
+    # that is useless without the security key, never a plain age secret key.
     exec (
       [
-        ./rage-decrypt-and-cache.sh
-        nixFile
+        "${./rage-decrypt-and-cache.sh}"
+        "${nixFile}"
+        (toString nixFile)
       ]
-      ++ identities
+      ++ map (identity: "${identity}") identities
     );
 }

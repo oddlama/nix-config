@@ -4,6 +4,32 @@ inputs: [
     final: prev:
     let
       pkgs2511 = import inputs.nixpkgs-2511 { inherit (prev.stdenv.hostPlatform) system; };
+
+      # Segger only serves J-Link after a license-accepting POST, but curl 8.23
+      # refuses `-C -` on any POST ("HTTP upload cannot be resumed"), and
+      # fetchurl always passes it. Same name and hash as fetchurl's flat FOD,
+      # so no output path changes. Drop once nixpkgs' fetchurl or segger-jlink
+      # stops combining the two.
+      fetchSeggerJlink =
+        {
+          url,
+          hash,
+          curlOpts,
+        }:
+        prev.stdenvNoCC.mkDerivation {
+          name = baseNameOf url;
+          inherit url curlOpts;
+          nativeBuildInputs = [ prev.buildPackages.curl ];
+          SSL_CERT_FILE = "${prev.cacert}/etc/ssl/certs/ca-bundle.crt";
+          impureEnvVars = prev.lib.fetchers.proxyImpureEnvVars;
+          outputHash = hash;
+          outputHashMode = "flat";
+          preferLocalBuild = true;
+          # curlOpts is unquoted on purpose: it is a flag list, as in fetchurl.
+          buildCommand = ''
+            curl --fail --location --retry 3 $curlOpts --output "$out" "$url"
+          '';
+        };
     in
     {
       affine-server = prev.callPackage ./affine-server.nix {
@@ -37,6 +63,8 @@ inputs: [
             wrapProgram $out/bin/wg-quick --suffix PATH : ${prev.lib.makeBinPath [ prev.coreutils ]}
           '';
       });
+      segger-jlink = prev.segger-jlink.override { fetchurl = fetchSeggerJlink; };
+      segger-jlink-headless = prev.segger-jlink-headless.override { fetchurl = fetchSeggerJlink; };
       # pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
       #   (pythonFinal: pythonPrev: {
       #     xy = pythonPrev.xy.overrideAttrs { };

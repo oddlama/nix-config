@@ -158,6 +158,8 @@ in
     # 11436-11438 are OXR's.
     port = 11439;
     cuda.visibleDevices = [ "1" ];
+    # Keep the streamed text instead of transcribing each utterance again.
+    streaming.finalPass = "streaming";
     wyoming = {
       enable = true;
       address = globals.wireguard.proxy-home.hosts.${config.node.name}.ipv4;

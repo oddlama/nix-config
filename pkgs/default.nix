@@ -43,6 +43,15 @@ inputs: [
       git-fuzzy = prev.callPackage ./git-fuzzy { };
       segoe-ui-ttf = prev.callPackage ./segoe-ui-ttf.nix { };
       zsh-histdb-skim = prev.callPackage ./zsh-skim-histdb.nix { };
+      # Every shell without a cached secondary theme (root's home is wiped on boot)
+      # fetched it from GitHub without a timeout and hung the login while offline.
+      # The release ships that theme. Drop once upstream or nixpkgs stops downloading.
+      zsh-fast-syntax-highlighting = prev.zsh-fast-syntax-highlighting.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./zsh-fast-syntax-highlighting-no-download.patch ];
+        installPhase = old.installPhase + ''
+          cp -- share/free_theme.zsh "$plugindir"/
+        '';
+      });
       part-db = prev.callPackage ./part-db.nix { };
       neovim-clean = prev.neovim-unwrapped.overrideAttrs (old: {
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.makeWrapper ];

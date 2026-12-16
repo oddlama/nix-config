@@ -1,0 +1,61 @@
+diff --git a/→chroma/-make.ch b/→chroma/-make.ch
+index 33f46bf..89eb20d 100644
+--- a/→chroma/-make.ch
++++ b/→chroma/-make.ch
+@@ -66,25 +66,9 @@ local -a __lines_list reply2
+             FAST_HIGHLIGHT[chroma-make-got-custom-file-opt]=0
+             FAST_HIGHLIGHT[chroma-make-custom-file]="$__wrd"
+         else
+-            # Count non-option tokens.
+-            (( FAST_HIGHLIGHT[chroma-make-counter] += 1, __idx1 = FAST_HIGHLIGHT[chroma-make-counter] ))
+-            if (( FAST_HIGHLIGHT[chroma-make-counter] == 1 )); then
+-                __wrd="${__wrd//\`/x}"
+-                __wrd="${(Q)__wrd}"
+-
+-                if [[ -f "${FAST_HIGHLIGHT[chroma-make-custom-dir]%/}/${FAST_HIGHLIGHT[chroma-make-custom-file]}" ]] && \
+-                       make -f "${FAST_HIGHLIGHT[chroma-make-custom-dir]%/}/${FAST_HIGHLIGHT[chroma-make-custom-file]}" -Rrpq | awk '/^[a-zA-Z0-9][^$#\t=]*:/' | .fast-make-targets
+-                then
+-                    if [[ "${reply2[(r)$__wrd]}" ]]; then
+-                        (( __start=__start_pos-${#PREBUFFER}, __end=__end_pos-${#PREBUFFER}, __start >= 0 )) && reply+=("$__start $__end ${FAST_HIGHLIGHT_STYLES[${FAST_THEME_NAME}correct-subtle]}")
+-                    else
+-                        (( __start=__start_pos-${#PREBUFFER}, __end=__end_pos-${#PREBUFFER}, __start >= 0 )) && reply+=("$__start $__end ${FAST_HIGHLIGHT_STYLES[${FAST_THEME_NAME}incorrect-subtle]}")
+-                    fi
+-                fi
+-            else
+-                # Pass-through to the big-loop outside
+-                return 1
+-            fi
++            # No target check: `make -p` evaluates the Makefile's $(shell ...) while typing.
++            # Pass-through to the big-loop outside
++            return 1
+         fi
+     fi
+ }
+diff --git a/→chroma/-perl.ch b/→chroma/-perl.ch
+index 49f0ad3..a4cd2ca 100644
+--- a/→chroma/-perl.ch
++++ b/→chroma/-perl.ch
+@@ -48,19 +48,10 @@ integer __idx1 __idx2
+         __wrd="${__wrd//\`/x}"
+         __arg="${__arg//\`/x}"
+         __wrd="${(Q)__wrd}"
+-        if (( FAST_HIGHLIGHT[chrome-perl-got-eswitch] == 1 )); then
+-            FAST_HIGHLIGHT[chrome-perl-got-eswitch]=0
+-            if perl -ce "$__wrd" >/dev/null 2>&1; then
+-                # Add correct-subtle style
+-                (( __start=__start_pos-${#PREBUFFER}, __end=__end_pos-${#PREBUFFER}, __start >= 0 )) && reply+=("$__start $__end ${FAST_HIGHLIGHT_STYLES[${FAST_THEME_NAME}correct-subtle]}")
+-            else
+-                # Add incorrect-subtle style
+-                (( __start=__start_pos-${#PREBUFFER}, __end=__end_pos-${#PREBUFFER}, __start >= 0 )) && reply+=("$__start $__end ${FAST_HIGHLIGHT_STYLES[${FAST_THEME_NAME}incorrect-subtle]}")
+-            fi
+-        else
+-            # Pass-through to the big-loop outside
+-            return 1
+-        fi
++        # No `perl -c` on -e code: it runs BEGIN blocks and `use` while typing.
++        FAST_HIGHLIGHT[chrome-perl-got-eswitch]=0
++        # Pass-through to the big-loop outside
++        return 1
+     fi
+ }
+ 

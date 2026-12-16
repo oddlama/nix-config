@@ -43,14 +43,30 @@ inputs: [
       git-fuzzy = prev.callPackage ./git-fuzzy { };
       segoe-ui-ttf = prev.callPackage ./segoe-ui-ttf.nix { };
       zsh-histdb-skim = prev.callPackage ./zsh-skim-histdb.nix { };
-      # Every shell without a cached secondary theme (root's home is wiped on boot)
-      # fetched it from GitHub without a timeout and hung the login while offline.
-      # The release ships that theme. Drop once upstream or nixpkgs stops downloading.
+      # Shell plugins never touch the network nor run code that could:
+      # - fast-syntax-highlighting: every shell without a cached secondary theme
+      #   (root's home is wiped on boot) fetched it from GitHub without a timeout
+      #   and hung the login while offline; the release ships that theme. While
+      #   typing, `perl -e …` ran `perl -c` (BEGIN blocks, `use`) and `make …` ran
+      #   `make -p` (the Makefile's $(shell …)).
+      # - fzf-tab: a module version mismatch prompted at startup to git clone zsh
+      #   and curl patches into the store; Nix builds that module.
+      # - zsh-histdb: histdb-sync git pulls and pushes the history database.
+      # Drop each once upstream or nixpkgs does the same.
       zsh-fast-syntax-highlighting = prev.zsh-fast-syntax-highlighting.overrideAttrs (old: {
-        patches = (old.patches or [ ]) ++ [ ./zsh-fast-syntax-highlighting-no-download.patch ];
+        patches = (old.patches or [ ]) ++ [
+          ./zsh-fast-syntax-highlighting-no-download.patch
+          ./zsh-fast-syntax-highlighting-no-code-execution.patch
+        ];
         installPhase = old.installPhase + ''
           cp -- share/free_theme.zsh "$plugindir"/
         '';
+      });
+      zsh-fzf-tab = prev.zsh-fzf-tab.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./zsh-fzf-tab-no-module-download.patch ];
+      });
+      zsh-histdb = prev.zsh-histdb.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./zsh-histdb-no-sync.patch ];
       });
       part-db = prev.callPackage ./part-db.nix { };
       neovim-clean = prev.neovim-unwrapped.overrideAttrs (old: {

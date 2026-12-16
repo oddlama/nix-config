@@ -1,0 +1,89 @@
+diff --git a/fzf-tab.zsh b/fzf-tab.zsh
+index 4ac148c..d8dd073 100644
+--- a/fzf-tab.zsh
++++ b/fzf-tab.zsh
+@@ -469,20 +469,6 @@ toggle-fzf-tab() {
+   fi
+ }
+ 
+-build-fzf-tab-module() {
+-  {
+-    pushd -q $FZF_TAB_HOME/modules
+-    if -ftb-build-module $@; then
+-      print -P "%F{green}%BThe module has been built successfully. Please restart zsh to apply it.%f%b"
+-    else
+-      print -P -u2 "%F{red}%BThe module building has failed. See the output above for details.%f%b"
+-      return 1
+-    fi
+-  } always {
+-    popd -q
+-  }
+-}
+-
+ zmodload zsh/zutil
+ zmodload zsh/mapfile
+ zmodload -F zsh/stat b:zstat
+@@ -525,16 +511,9 @@ typeset -ga _ftb_group_colors=(
+     module_path+=("$FZF_TAB_HOME/modules/Src")
+     zmodload aloxaf/fzftab # if this fails, we fall back to ls-colors.zsh below
+ 
+-    if [[ $FZF_TAB_MODULE_VERSION != "0.2.2" ]]; then
+-      zmodload -u aloxaf/fzftab
+-      local rebuild
+-      print -Pn "%F{yellow}fzftab module needs to be rebuild, rebuild now?[Y/n]:%f"
+-      read -q rebuild
+-      if [[ $rebuild == y ]]; then
+-        build-fzf-tab-module
+-        zmodload aloxaf/fzftab
+-      fi
+-    fi
++    # Nix builds the module with the plugin. Instead of offering to clone zsh and
++    # rebuild it, a mismatched module falls back to ls-colors.zsh below.
++    [[ $FZF_TAB_MODULE_VERSION == "0.2.2" ]] || zmodload -u aloxaf/fzftab 2>/dev/null
+   fi
+ 
+   # Only needed when the module is not available (or failed to load).
+diff --git a/lib/-ftb-build-module b/lib/-ftb-build-module
+deleted file mode 100644
+index d827756..0000000
+--- a/lib/-ftb-build-module
++++ /dev/null
+@@ -1,38 +0,0 @@
+-#!/hint/zsh
+-emulate -LR zsh -o extended_glob -o err_return
+-
+-local zsh_version=${1:-${FZF_TAB_ZSH_SRC_VERSION:-$ZSH_VERSION}}
+-
+-# macos check
+-local ret bundle nproc
+-[[ $OSTYPE == darwin* ]] && {
+-  [[ -n ${module_path[1]}/**/*.bundle(#qN) ]] && bundle=true
+-  nproc=$(sysctl -n hw.logicalcpu)
+-} || {
+-  nproc=$(nproc)
+-}
+-
+-# clone zsh source code if not exists
+-[[ -d ./zsh/$zsh_version ]] || {
+-  git clone --depth=1 --branch zsh-$zsh_version https://github.com/zsh-users/zsh ./zsh/$zsh_version
+-}
+-
+-ln -sf $PWD/Src/fzftab.c   ./zsh/$zsh_version/Src/Modules/
+-ln -sf $PWD/Src/fzftab.mdd ./zsh/$zsh_version/Src/Modules/
+-
+-# build zsh
+-cd -q ./zsh/$zsh_version
+-
+-git checkout -- .
+-
+-[[ $zsh_version != "5.9" ]] || {
+-  curl -s https://github.com/zsh-users/zsh/commit/4c89849c98172c951a9def3690e8647dae76308f.patch | git apply --exclude=ChangeLog -
+-  curl -s https://github.com/zsh-users/zsh/commit/ab4d62eb975a4c4c51dd35822665050e2ddc6918.patch | git apply --exclude=ChangeLog -
+-}
+-
+-[[ -f ./configure ]] || ./Util/preconfig
+-[[ -f ./Makefile ]] || ./configure --disable-gdbm --disable-pcre --without-tcsetpgrp --prefix=/tmp/zsh-fzf-tab-module ${bundle:+DL_EXT=bundle}
+-make -j$nproc
+-
+-# we only need aloxaf/fzftab.so
+-mv ./Src/Modules/fzftab.(so|bundle) $FZF_TAB_HOME/modules/Src/aloxaf/

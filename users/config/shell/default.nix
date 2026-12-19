@@ -8,7 +8,7 @@
 
   programs.zoxide = {
     enable = true;
-    options = [ "--cmd p" ];
+    options = [ "--cmd y" ];
   };
 
   # nix-index-database is enabled globally for each user in config/home-manager.nix

@@ -27,7 +27,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoRoot = "app/apps/desktop/src-tauri";
   buildAndTestSubdir = finalAttrs.cargoRoot;
-  cargoHash = "sha256-v+qWb9Sx+j+s7rnfRljm0AUCcMq7Ducj7dcaw9WDYwk=";
+  cargoHash = "sha256-ObXx2ZNW/zUrVhSX4A4YQdSnsA353y4TtplK9quuBOk=";
 
   pnpmRoot = "app";
   pnpmWorkspaces = [ "desktop" ];
@@ -41,7 +41,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     sourceRoot = "${finalAttrs.src.name}/${finalAttrs.pnpmRoot}";
     inherit pnpm;
     fetcherVersion = 5;
-    hash = "sha256-1hPMCt/4SdMgmXYnKuJEalabjxy90O4gIEEA+Zg+Kc4=";
+    hash = "sha256-V2XuqX7mLcAWFcWZWLZA8lxtADtpdrUu294i2aN28S0=";
   };
 
   # Updates come with the package: the app's own updater can't replace a

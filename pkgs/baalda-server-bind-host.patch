@@ -1,6 +1,6 @@
 --- a/app/apps/server/src/config.ts
 +++ b/app/apps/server/src/config.ts
-@@ -87,6 +87,8 @@
+@@ -108,6 +108,8 @@
    betterAuthUrl: required("BETTER_AUTH_URL", "http://localhost:3010"),
    port: int("PORT", 3010),
    hocuspocusPort: int("HOCUSPOCUS_PORT", 3011),
@@ -11,7 +11,7 @@
    /** Days a soft-deleted note stays in Trash before purge (`src/trash/retention.ts`). */
 --- a/app/apps/server/src/index.ts
 +++ b/app/apps/server/src/index.ts
-@@ -420,7 +420,7 @@
+@@ -463,7 +463,7 @@
      docWriter,
    });
  
@@ -22,11 +22,11 @@
      console.log(`Hocuspocus sync also reachable at ws://localhost:${info.port}/sync`);
 --- a/app/apps/server/src/sync/hocuspocus.ts
 +++ b/app/apps/server/src/sync/hocuspocus.ts
-@@ -195,6 +195,7 @@
+@@ -196,6 +196,7 @@
    return new Server<SyncContext>({
      name: "context-sync",
      port,
 +    ...(config.host ? { address: config.host } : {}),
      quiet: true,
-     // The dedicated port's sockets get the same message cap as /sync.
-     websocketOptions: { maxPayload: syncWsMaxPayload() },
+     // The process's own shutdown (index.ts) stops this server in its turn.
+     // Left on, Hocuspocus answers SIGTERM itself by closing and calling

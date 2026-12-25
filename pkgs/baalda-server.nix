@@ -16,13 +16,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "baalda-server";
-  version = "0.1.122";
+  version = "0.1.130";
 
   src = fetchFromGitHub {
     owner = "naveedharri";
     repo = "baalda";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-0buStI5x9pu8sywIqyvEFYX81cdWAbCOiNyJY7FXb08=";
+    hash = "sha256-EmJzOuHwdahbx67wKddOHzs0qA3fkiDNFtZS1CQROw4=";
   };
 
   # HOST: the address to listen on. Upstream always binds every interface.
@@ -40,7 +40,7 @@ stdenv.mkDerivation (finalAttrs: {
     sourceRoot = "${finalAttrs.src.name}/${finalAttrs.pnpmRoot}";
     inherit pnpm;
     fetcherVersion = 5;
-    hash = "sha256-FobzonPP2L8hgpzZA8iLDaRb3UK5iiS3labcXZPp+aA=";
+    hash = "sha256-sUrjt8pOWf8nC/sO01ILZ9Kl9bopgmqxYEfEyJW/8zs=";
   };
 
   nativeBuildInputs = [

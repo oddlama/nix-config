@@ -6,10 +6,8 @@
     ./zsh
   ];
 
-  programs.zoxide = {
-    enable = true;
-    options = [ "--cmd y" ];
-  };
+  # z and zi, zoxide's defaults
+  programs.zoxide.enable = true;
 
   # nix-index-database is enabled globally for each user in config/home-manager.nix
   programs.nix-index.enable = true;

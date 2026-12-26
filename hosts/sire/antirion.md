@@ -96,9 +96,12 @@ Send `Authorization: Bearer <Antirion key>`:
 
 - OpenAI base URL: `https://ai.<domain>/v1`.
 - Chat: `POST /v1/chat/completions`, model `orcarouter-qwen38-27b`.
-- Speech: `POST /v1/audio/speech`, model `omnivoice-tts`. Supply `input`, `voice`
-  and optionally `response_format`. Reference audio must be JSON/base64, not
-  multipart, on this native route. Backend-specific JSON extensions are retained.
+- Speech: `POST /v1/audio/speech`, model `omnivoice-tts`. Supply `input`, a `voice`
+  that names a preset of `voicesConfigFile` (OmniVoice refuses other names with a
+  400 that lists them; reference audio in the request replaces the preset), and
+  optionally `response_format` (default: the preset's, else `wav`). Reference
+  audio must be JSON/base64, not multipart, on this native route.
+  Backend-specific JSON extensions are retained.
 - OXR: `POST /oxr/v1/parse/sync` or `/oxr/v1/parse/async`, with multipart `file`
   and the upstream-required but **unvalidated** form field `api_key=unused`.
   Poll using `POST /oxr/v1/parse/async_check` and `task_id`.

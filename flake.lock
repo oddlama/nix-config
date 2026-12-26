@@ -2124,11 +2124,11 @@
         "treefmt-nix": "treefmt-nix_4"
       },
       "locked": {
-        "lastModified": 1793111500,
-        "narHash": "sha256-cHRyYc0yEESsWzr0uA61Zt2dZZ0YqVrx0wcGQCA8JzA=",
+        "lastModified": 1798290939,
+        "narHash": "sha256-vyYIRQAwKq83A1zlsx+wokr2y9eMl9GvvyGG/w8UTIU=",
         "owner": "oddlama",
         "repo": "omnivoice-rs",
-        "rev": "21d4cab5dc797d18c3740735e48af4b96b51970e",
+        "rev": "3020935261350cf7d9cd15fa8c7d701cb62f1538",
         "type": "github"
       },
       "original": {

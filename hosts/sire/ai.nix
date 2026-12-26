@@ -127,6 +127,10 @@ in
       }).overrideAttrs
         (old: {
           patches = (old.patches or [ ]) ++ [ ../../pkgs/omnivoice-loopback-no-auth.patch ];
+          # No FlashAttention: its kernels need sm_80, and built for 7.5 they print an
+          # error and leave the attention of long inputs (>= 700 tokens) unwritten.
+          cargoBuildFeatures = [ "cuda" ];
+          cargoCheckFeatures = [ "cuda" ];
           # nixpkgs' cargo hook makes onig_sys link the system oniguruma.
           # TODO: move into omnivoice-rs's package.nix
           buildInputs = old.buildInputs ++ [ pkgs.oniguruma ];

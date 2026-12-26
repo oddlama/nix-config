@@ -1,6 +1,6 @@
 --- a/crates/omnivoice-server/src/args.rs
 +++ b/crates/omnivoice-server/src/args.rs
-@@ -41,6 +41,10 @@
+@@ -42,6 +42,10 @@
      #[arg(long, env = "OMNIVOICE_API_KEY")]
      pub api_key: Option<String>,
  
@@ -11,7 +11,7 @@
      #[arg(long, default_value_t = 50)]
      pub max_body_mb: usize,
  
-@@ -94,7 +98,18 @@
+@@ -95,7 +99,18 @@
                  "request_timeout_secs must be greater than zero",
              ));
          }
@@ -31,7 +31,7 @@
              .api_key
              .as_deref()
              .is_none_or(|value| value.trim().is_empty())
-@@ -141,6 +156,48 @@
+@@ -142,6 +157,48 @@
      use super::ServerArgs;
  
      #[test]
@@ -95,7 +95,7 @@
          .ok_or_else(|| ServerError::unauthorized("missing Authorization header"))?;
 --- a/crates/omnivoice-server/tests/openai_server.rs
 +++ b/crates/omnivoice-server/tests/openai_server.rs
-@@ -82,6 +82,35 @@
+@@ -96,6 +96,35 @@
      }
  }
  
@@ -129,5 +129,5 @@
 +}
 +
  fn app_with_runtime() -> (axum::Router, RecordingRuntime) {
-     let runtime = RecordingRuntime::new();
-     let config = ServerConfig {
+     app_with_config(test_config())
+ }

@@ -226,6 +226,11 @@ in
             open-on-workspace = "comms";
             block-out-from = "screencast";
           }
+          {
+            matches = [ { app-id = "baalda"; } ];
+            open-on-workspace = "notes";
+            block-out-from = "screencast";
+          }
         ];
 
         layout = {

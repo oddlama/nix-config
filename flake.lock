@@ -2920,11 +2920,11 @@
         "treefmt-nix": "treefmt-nix_5"
       },
       "locked": {
-        "lastModified": 1798046378,
-        "narHash": "sha256-CI4SYpC+wGW85VT0PDNRo/V19oRAIHQplr3K6DL0cbI=",
+        "lastModified": 1798059301,
+        "narHash": "sha256-45rN6ZywEuPMOc4t+ptD9ML0krRJZEuUyY+3kjyZBNE=",
         "owner": "oddlama",
         "repo": "skagent",
-        "rev": "4908fd368be3f375d867272b8ea8d391bbe876c4",
+        "rev": "dc4cb254955264d049a35f5325997b358bc86f38",
         "type": "github"
       },
       "original": {

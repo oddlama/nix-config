@@ -1,10 +1,10 @@
+# For backports from other nixpkgs inputs; none right now.
+# deadnix: skip
 inputs: [
   (import ./scripts)
   (
     final: prev:
     let
-      pkgs2511 = import inputs.nixpkgs-2511 { inherit (prev.stdenv.hostPlatform) system; };
-
       # Segger only serves J-Link after a license-accepting POST, but curl 8.23
       # refuses `-C -` on any POST ("HTTP upload cannot be resumed"), and
       # fetchurl always passes it. Same name and hash as fetchurl's flat FOD,
@@ -32,13 +32,9 @@ inputs: [
         };
     in
     {
-      affine-server = prev.callPackage ./affine-server.nix {
-        prisma-engines = final.prisma-engines_6_8;
-      };
       antirion = prev.callPackage ./antirion.nix { };
       baalda-desktop = final.callPackage ./baalda-desktop.nix { };
       baalda-server = prev.callPackage ./baalda-server.nix { };
-      prisma-engines_6_8 = pkgs2511.callPackage ./prisma-engines.nix { };
       deploy = prev.callPackage ./deploy.nix { };
       git-fuzzy = prev.callPackage ./git-fuzzy { };
       segoe-ui-ttf = prev.callPackage ./segoe-ui-ttf.nix { };

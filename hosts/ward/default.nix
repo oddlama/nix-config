@@ -10,7 +10,6 @@ let
   # FIXME: dont hardcode, filter global service domains by internal state
   # FIXME: new entry here? make new adguardhome entry too.
   homeDomains = [
-    globals.services.affine.domain
     globals.services.baalda.domain
     globals.services.grafana.domain
     globals.services.mealie.domain

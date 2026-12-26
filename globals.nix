@@ -28,7 +28,6 @@ in
         cidrv6 = "fd00:44::/120";
         hosts = {
           sausebiene.id = 10;
-          sire-affine.id = 93;
           sire-baalda.id = 116;
           sire-grafana.id = 221;
           sire-immich.id = 225;
@@ -52,7 +51,6 @@ in
           envoy.id = 135;
           obenix.id = 60;
           sentinel.id = 29;
-          sire-affine.id = 93;
           sire-baalda.id = 116;
           sire-grafana.id = 221;
           sire-immich.id = 225;

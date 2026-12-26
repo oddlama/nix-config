@@ -1,7 +1,6 @@
 {
   imports = [
     ./acme-wildcard.nix
-    ./affine.nix
     ./antirion.nix
     ./baalda.nix
     ./backups.nix

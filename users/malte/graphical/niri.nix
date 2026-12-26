@@ -226,11 +226,6 @@ in
             open-on-workspace = "comms";
             block-out-from = "screencast";
           }
-          {
-            matches = [ { app-id = "affine"; } ];
-            open-on-workspace = "notes";
-            block-out-from = "screencast";
-          }
         ];
 
         layout = {

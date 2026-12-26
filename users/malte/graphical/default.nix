@@ -37,7 +37,6 @@
       pkgs.feh
       pkgs.gamescope
       pkgs.obsidian
-      pkgs.affine
       pkgs.pavucontrol
       pkgs.pinentry-gnome3 # rage asks for PIV PINs with it (age-plugin-yubikey, repos still on PIV), gnome = gtk3 variant
       pkgs.thunderbird
@@ -84,7 +83,6 @@
       "projects"
       "Pictures" # config.xdg.userDirs.pictures (infinite recursion)
       "Videos" # This is where I store clips from gpu-screen-recorder-gtk
-      ".config/AFFiNE"
       ".config/AusweisApp"
       ".config/OrcaSlicer"
       ".config/kicad"

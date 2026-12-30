@@ -7,6 +7,11 @@
   systemd.network.enable = true;
   systemd.network.wait-online.enable = false;
 
+  # When full-sized TCP segments vanish without an ICMP "fragmentation needed"
+  # (a path MTU blackhole), shrink the MSS instead of retransmitting forever.
+  # Despite the name it also covers IPv6.
+  boot.kernel.sysctl."net.ipv4.tcp_mtu_probing" = 1;
+
   services.avahi = {
     enable = true;
     nssmdns4 = true;

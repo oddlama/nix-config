@@ -13,5 +13,6 @@
     ./oauth2-proxy.nix
     ./secrets.nix
     ./telegraf.nix
+    ./wireguard-mtu.nix
   ];
 }
